@@ -54,6 +54,30 @@ export const CHARS: Record<string, CharInfo> = charsJson
 /** All items (words and phrases) by id. */
 export const WORD_BY_ID = new Map([...WORDS, ...PHRASES].map((w) => [w.id, w]))
 
+/** Every character the HSK 1 words use: the ones the app teaches. */
+export const TAUGHT_CHARS = new Set(WORDS.flatMap((w) => [...w.hanzi]))
+
+/**
+ * A phrase split for reading: its words in order, with pinyin for any word that has a character the app
+ * never teaches (预订 in 我有预订), and the punctuation between them as plain text.
+ */
+export function phraseReading(w: Word): { zh: string; py?: string }[] {
+  if (w.kind !== 'phrase' || !w.gloss) return [{ zh: w.hanzi }]
+  const out: { zh: string; py?: string }[] = []
+  let rest = w.hanzi
+  for (const t of w.gloss) {
+    const zh = 'id' in t ? WORD_BY_ID.get(t.id)!.hanzi : t.zh
+    const at = rest.indexOf(zh)
+    if (at < 0) return [{ zh: w.hanzi }]
+    if (at > 0) out.push({ zh: rest.slice(0, at) })
+    const untaught = !('id' in t) && [...zh].some((c) => !TAUGHT_CHARS.has(c))
+    out.push(untaught ? { zh, py: t.py } : { zh })
+    rest = rest.slice(at + zh.length)
+  }
+  if (rest) out.push({ zh: rest })
+  return out
+}
+
 /** Characters in items you've studied, to point out parts you already know. */
 export function knownChars(introduced: string[]) {
   const out = new Set<string>()

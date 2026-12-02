@@ -2,7 +2,7 @@
 
 A personal, offline-first PWA for daily Mandarin listening and speaking practice, aimed at **new HSK 1 (2026, 294 words)** plus 58 travel and conversation phrases. Built for iPhone: no microphone, no backend, no database, no paid APIs.
 
-**Version 1.30** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
+**Version 1.31** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
 
 ## Who it's for
 
@@ -53,6 +53,7 @@ At 5 new words/day you cover all of HSK 1 in about 9 weeks, faster if you mark w
 - **Difficulty ceiling** (1.18). FSRS difficulty is capped at 8 (of 10). Repeated misses had pushed 24 read cards to 9.4–10, where a correct answer barely grows stability, so 也 们 喂 很 呢 请 吗 叫 came back every few days with no way out. Simulated from 也's state, six Goods in a row now give intervals of 3, 5, 11, 23, 45 days instead of 3, 3, 3, 4, 6; a miss still sends it back.
 - **Reading is the gap** (day 3: 10 of 23 read cards failed vs 0 speak and 0 listen; basic characters like 好 是 很 吗 呢 也). The learner doesn't recognise the characters, and finds tones very hard. So read cards ask for the meaning only (tones don't count), and words failed on a read card come back in the Speak drill as **Read** items (every third item, up to 6): 字 → 4-second try → pinyin, meaning, audio and the character breakdown; 3 hits to retire, ungraded like the rest of the drill.
 - **Answer screens** (1.14 audit). Each card's answer leads with what helps for that card: a read card shows *Don't mix up* and how the characters are built right under the character, then the sentence; a lesson shows how it's built before the sentence (reading is the weak skill). Phrase answers drop the "Not learned yet" list (phrase examples are context; 5 glosses was clutter). Grammar words gloss as what they do (个 "measure word", 吗 "yes/no question"), not dictionary notes. Grade notes are one line. The listen card says up front "You'll grade the word it's built around."
+- **Pinyin over untaught characters on phrase read cards** (1.31). A phrase's read card shows pinyin over any word with a character the app never teaches (预订 yùdìng in 我有预订, 迷路 in 我迷路了; 36 of 58 phrases have at least one), so the card tests the characters you were taught and the meaning of the whole. 1.17 assumed those were "learned as part of the phrase"; on day 33 phrase read cards were missed 17 of 42 times (word read cards 45 of 147), many on exactly those characters. `phraseReading` in `src/data.ts` (from the phrase's word-by-word tokens), `ReadPrompt` in `src/ui.tsx`.
 - **Day-26 changes** (1.29), from the backup (132 words, 47 phrases, 759 logged reviews):
   - *Today's new words are read in the Speak drill* (character → meaning, twice each, "New today"): a new character's first review the next day was missed 18 of 27 times, though reading was fine after that (about 0% once a gap reached 5 days). The lesson is listening and repeating; nothing asked for the character before the next day, and the quick recall (which does) went unused after day 15.
   - *At most 2 new words from one topic a day*; the rest come from the next topic, so two run side by side. A week's reading misses were mostly the family words taught in one batch (爸爸 妈妈 弟弟 妹妹 儿子 孩子 老师); words of one meaning group learned together interfere (Tinkham 1993, Waring 1997). The picker still keeps every sentence to at most one unlearned word where it can (simulated from day 0: 197 words in fully known sentences, 97 with one glossed word, none with more; was 245/49/0), and falls back to the old rule when no other topic fits.
@@ -213,6 +214,9 @@ src/App.tsx         home + settings
 - New features should respect the profile above: whisper-friendly, no mic, no writing practice, offline-first.
 
 ## Changelog
+
+**1.31** (2026-12-02)
+- Phrase reading cards show pinyin over characters the app doesn't teach (like 预订 in 我有预订), so they test what you've learned.
 
 **1.30** (2026-11-26)
 - Easy listening adds Peppa Pig in Mandarin and Growing Up with Chinese to the rotation.

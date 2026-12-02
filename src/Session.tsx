@@ -17,7 +17,7 @@ import { Icon } from './icons'
 import { Pinyin, ToneContour } from './Pinyin'
 import { BurstContext, STREAK_EVERY, useBurst, useBurstState } from './burst'
 import { PauseContext, usePause, usePauseClock } from './pause'
-import { Burst, Countdown, PauseScreen, PlayButton, SpeakPrompt, SpokenAnswer, StepHeader, Tally, WordByWord, WordFace, shuffle } from './ui'
+import { Burst, Countdown, PauseScreen, PlayButton, SpeakPrompt, SpokenAnswer, StepHeader, Tally, ReadPrompt, WordByWord, WordFace, shuffle } from './ui'
 
 type Commit = (fn: (s: AppState) => void) => void
 type StepId = 'reviews' | 'new' | 'drill' | 'dialogue' | 'tones' | 'listen' | 'done'
@@ -323,7 +323,7 @@ function Reviews({ state, commit, minutes, catchUp, clearing, onDone, onGraded, 
               <SpeakPrompt w={w} stage={stage} />
             </div>
           )}
-          {kind === 'read' && <div className={`hz prompt-hanzi ${w.kind}`} lang="zh-CN">{w.hanzi}</div>}
+          {kind === 'read' && <ReadPrompt w={w} />}
           {kind === 'sentence' && <div className="hz prompt-hanzi phrase" lang="zh-CN">{w.sentence.zh}</div>}
         </div>
       )}
@@ -659,7 +659,7 @@ function Drill({ state, commit, minutes, learnedNow, missedReads: missedReadsNow
       )}
       <div className="center-col fill">
         {item.read ? (
-          <div className={`hz prompt-hanzi ${item.w.kind}`} lang="zh-CN">{item.w.hanzi}</div>
+          <ReadPrompt w={item.w} />
         ) : (
           <SpeakPrompt w={item.w} stage={item.stage} />
         )}

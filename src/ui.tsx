@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { play } from './audio'
-import { WORD_BY_ID, glossClash, shortGloss, target, type GlossToken, type Stage, type Word } from './data'
+import { WORD_BY_ID, glossClash, phraseReading, shortGloss, target, type GlossToken, type Stage, type Word } from './data'
 import { Icon } from './icons'
 import { Pinyin } from './Pinyin'
 import { Structure } from './Structure'
@@ -94,6 +94,20 @@ export function WordFace({ w, showSentence = true, fresh = [], structure = 'togg
 const han = (s: string) => [...s].filter((c) => /\p{Script=Han}/u.test(c)).join('')
 /** Whether the example contains the phrase (then one breakdown covers both). */
 const sameChars = (phrase: string, sentence: string) => han(sentence).includes(han(phrase))
+
+/**
+ * The characters to read on a read card. A phrase shows pinyin over words with characters the app
+ * never teaches (预订 yùdìng in 我有预订): 1.17 let those be "learned as part of the phrase", but on
+ * day 33 phrase read cards were missed 17 of 42 times, many on exactly those characters.
+ */
+export function ReadPrompt({ w }: { w: Word }) {
+  const parts = phraseReading(w)
+  return (
+    <div className={`hz prompt-hanzi ${w.kind}`} lang="zh-CN">
+      {parts.map((p, i) => (p.py ? <ruby key={i}>{p.zh}<rt>{p.py}</rt></ruby> : <span key={i}>{p.zh}</span>))}
+    </div>
+  )
+}
 
 /** A phrase word by word: its example, and the phrase itself if the example doesn't contain it. */
 export function PhraseWords({ w }: { w: Word }) {

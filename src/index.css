@@ -826,3 +826,7 @@ details.char-parts:not([open]) { padding-bottom: 10px; }
 .bank-sentence .word-by-word { justify-content: flex-start; margin-top: 8px; }
 .practice-pair { display: flex; gap: 8px; }
 .practice-pair > .btn { flex: 1 1 0; min-width: 0; }
+
+/* Pinyin over phrase characters the app never teaches (read cards) */
+.prompt-hanzi ruby { ruby-position: over; }
+.prompt-hanzi rt { font-family: var(--sans); font-size: 0.32em; color: var(--muted); letter-spacing: 0; }
