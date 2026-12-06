@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { play } from './audio'
-import { WORD_BY_ID, glossClash, phraseReading, shortGloss, target, type GlossToken, type Stage, type Word } from './data'
+import { WORD_BY_ID, glossClash, learnedChars, phraseReading, shortGloss, target, type GlossToken, type Stage, type Word } from './data'
 import { Icon } from './icons'
 import { Pinyin } from './Pinyin'
 import { Structure } from './Structure'
@@ -96,12 +96,12 @@ const han = (s: string) => [...s].filter((c) => /\p{Script=Han}/u.test(c)).join(
 const sameChars = (phrase: string, sentence: string) => han(sentence).includes(han(phrase))
 
 /**
- * The characters to read on a read card. A phrase shows pinyin over words with characters the app
- * never teaches (预订 yùdìng in 我有预订): 1.17 let those be "learned as part of the phrase", but on
- * day 33 phrase read cards were missed 17 of 42 times, many on exactly those characters.
+ * The characters to read on a read card. A phrase shows pinyin over each character you haven't learned
+ * in a word (预 yù 订 dìng in 我有预订), and only those: 1.17 let them be "learned as part of the
+ * phrase", but on day 33 phrase read cards were missed 17 of 42 times, many on exactly those.
  */
-export function ReadPrompt({ w }: { w: Word }) {
-  const parts = phraseReading(w)
+export function ReadPrompt({ w, introduced }: { w: Word; introduced: string[] }) {
+  const parts = phraseReading(w, learnedChars(introduced))
   return (
     <div className={`hz prompt-hanzi ${w.kind}`} lang="zh-CN">
       {parts.map((p, i) => (p.py ? <ruby key={i}>{p.zh}<rt>{p.py}</rt></ruby> : <span key={i}>{p.zh}</span>))}

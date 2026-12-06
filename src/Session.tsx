@@ -323,7 +323,7 @@ function Reviews({ state, commit, minutes, catchUp, clearing, onDone, onGraded, 
               <SpeakPrompt w={w} stage={stage} />
             </div>
           )}
-          {kind === 'read' && <ReadPrompt w={w} />}
+          {kind === 'read' && <ReadPrompt w={w} introduced={state.introduced} />}
           {kind === 'sentence' && <div className="hz prompt-hanzi phrase" lang="zh-CN">{w.sentence.zh}</div>}
         </div>
       )}
@@ -659,7 +659,7 @@ function Drill({ state, commit, minutes, learnedNow, missedReads: missedReadsNow
       )}
       <div className="center-col fill">
         {item.read ? (
-          <ReadPrompt w={item.w} />
+          <ReadPrompt w={item.w} introduced={state.introduced} />
         ) : (
           <SpeakPrompt w={item.w} stage={item.stage} />
         )}

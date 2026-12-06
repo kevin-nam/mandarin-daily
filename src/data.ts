@@ -57,11 +57,17 @@ export const WORD_BY_ID = new Map([...WORDS, ...PHRASES].map((w) => [w.id, w]))
 /** Every character the HSK 1 words use: the ones the app teaches. */
 export const TAUGHT_CHARS = new Set(WORDS.flatMap((w) => [...w.hanzi]))
 
+// Pinyin syllables, as in Pinyin.tsx: initial? + vowels + (ng | n | r) when not starting the next one.
+const PY_V = 'aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ'
+const PY_SYLLABLE = new RegExp(`(?:zh|ch|sh|[bpmfdtnlgkhjqxzcsryw])?[${PY_V}]+(?:ng(?![${PY_V}])|n(?![${PY_V}])|r(?![${PY_V}]))?`, 'giu')
+
 /**
- * A phrase split for reading: its words in order, with pinyin for any word that has a character the app
- * never teaches (预订 in 我有预订), and the punctuation between them as plain text.
+ * A phrase split for reading: its characters in order, with pinyin over each character the app never
+ * teaches (预 yù 订 dìng in 我有预订) and nothing over the ones it does: 1.31 put the pinyin over the
+ * whole word, so 不好意思 and 买单 came out fully annotated though 不 好 买 are taught. A word whose
+ * pinyin doesn't split into one syllable per character (erhua: 面条儿) keeps its pinyin whole.
  */
-export function phraseReading(w: Word): { zh: string; py?: string }[] {
+export function phraseReading(w: Word, known: Set<string> = TAUGHT_CHARS): { zh: string; py?: string }[] {
   if (w.kind !== 'phrase' || !w.gloss) return [{ zh: w.hanzi }]
   const out: { zh: string; py?: string }[] = []
   let rest = w.hanzi
@@ -70,8 +76,14 @@ export function phraseReading(w: Word): { zh: string; py?: string }[] {
     const at = rest.indexOf(zh)
     if (at < 0) return [{ zh: w.hanzi }]
     if (at > 0) out.push({ zh: rest.slice(0, at) })
-    const untaught = !('id' in t) && [...zh].some((c) => !TAUGHT_CHARS.has(c))
-    out.push(untaught ? { zh, py: t.py } : { zh })
+    const chars = [...zh]
+    const py = 'id' in t ? WORD_BY_ID.get(t.id)!.pinyin : t.py
+    if (chars.every((c) => known.has(c))) out.push({ zh })
+    else {
+      const syl = py.match(PY_SYLLABLE) ?? []
+      if (syl.length !== chars.length) out.push({ zh, py })
+      else chars.forEach((c, i) => out.push(known.has(c) ? { zh: c } : { zh: c, py: syl[i] }))
+    }
     rest = rest.slice(at + zh.length)
   }
   if (rest) out.push({ zh: rest })
@@ -79,6 +91,16 @@ export function phraseReading(w: Word): { zh: string; py?: string }[] {
 }
 
 /** Characters in items you've studied, to point out parts you already know. */
+/** Characters of the words (not phrases) you've learned: the ones you've been taught to read. */
+export function learnedChars(introduced: string[]) {
+  const out = new Set<string>()
+  for (const id of introduced) {
+    const w = WORD_BY_ID.get(id)
+    if (w?.kind === 'word') for (const c of w.hanzi) out.add(c)
+  }
+  return out
+}
+
 export function knownChars(introduced: string[]) {
   const out = new Set<string>()
   for (const id of introduced) for (const c of WORD_BY_ID.get(id)?.hanzi ?? '') out.add(c)
