@@ -378,9 +378,9 @@
    },
    {
     "s": "B",
-    "zh": "好吧，三十五。",
-    "py": "Hǎo ba, sānshíwǔ.",
-    "en": "Fine, thirty-five."
+    "zh": "三十五，不能再便宜了。",
+    "py": "Sānshíwǔ, bù néng zài piányi le.",
+    "en": "Thirty-five, I can't go lower."
    },
    {
     "s": "A",
@@ -638,9 +638,9 @@
    },
    {
     "s": "B",
-    "zh": "这个饺子真好吃！",
-    "py": "Zhège jiǎozi zhēn hǎochī!",
-    "en": "These dumplings are really good!"
+    "zh": "这儿的饺子真好吃！",
+    "py": "Zhèr de jiǎozi zhēn hǎochī!",
+    "en": "The dumplings here are really good!"
    }
   ]
  },
@@ -662,8 +662,8 @@
    },
    {
     "s": "A",
-    "zh": "我在超市买东西。你要什么吗？",
-    "py": "Wǒ zài chāoshì mǎi dōngxi. Nǐ yào shénme ma?",
+    "zh": "我在超市买东西。你要买什么吗？",
+    "py": "Wǒ zài chāoshì mǎi dōngxi. Nǐ yào mǎi shénme ma?",
     "en": "I'm shopping at the supermarket. Do you need anything?"
    },
    {
@@ -698,15 +698,15 @@
    },
    {
     "s": "A",
-    "zh": "我能坐出租车去吗？",
-    "py": "Wǒ néng zuò chūzūchē qù ma?",
-    "en": "Can I take a taxi there?"
+    "zh": "远吗？",
+    "py": "Yuǎn ma?",
+    "en": "Is it far?"
    },
    {
     "s": "B",
-    "zh": "可以，坐车十分钟。",
-    "py": "Kěyǐ, zuò chē shí fēnzhōng.",
-    "en": "Sure, it's ten minutes by car."
+    "zh": "不远，坐车十分钟。",
+    "py": "Bù yuǎn, zuò chē shí fēnzhōng.",
+    "en": "Not far, ten minutes by car."
    },
    {
     "s": "A",
@@ -1232,15 +1232,15 @@
    },
    {
     "s": "A",
-    "zh": "汉字怎么样？",
-    "py": "Hànzì zěnmeyàng?",
-    "en": "How are the characters?"
+    "zh": "你会写汉字吗？",
+    "py": "Nǐ huì xiě Hànzì ma?",
+    "en": "Can you write Chinese characters?"
    },
    {
     "s": "B",
-    "zh": "很漂亮，我会读一点儿。",
-    "py": "Hěn piàoliang, wǒ huì dú yìdiǎnr.",
-    "en": "Beautiful. I can read a little."
+    "zh": "会写一点儿，我很喜欢汉字。",
+    "py": "Huì xiě yìdiǎnr, wǒ hěn xǐhuan Hànzì.",
+    "en": "A little. I really like characters."
    },
    {
     "s": "A",

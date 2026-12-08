@@ -2,7 +2,7 @@
 
 A personal, offline-first PWA for daily Mandarin listening and speaking practice, aimed at **new HSK 1 (2026, 294 words)** plus 58 travel and conversation phrases. Built for iPhone: no microphone, no backend, no database, no paid APIs.
 
-**Version 1.32** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
+**Version 1.33** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
 
 ## Who it's for
 
@@ -168,6 +168,8 @@ The version is in `package.json` and shown at the bottom of the home screen and 
 
 - Words: `content/words1-3.tsv` — `id|hanzi|pinyin|english|sentence|sentence pinyin|sentence english`. File order ≈ teaching order: `npm run data` splits each sentence into words (longest match) and lets a word wait up to 8 places for the words its sentence uses. **Sentences may use only HSK 1 words** (no names, 北京, 次, 杯, 没 alone…) **and at most one word not taught yet**; the build lists every sentence that breaks this. Fix by simplifying the sentence or moving the row after the words it needs. "Unit 1 — First words" is hand-ordered so each sentence uses only the words above it. `node scripts/build-data.mjs --order` prints the order (`(+1)` marks a sentence with one untaught word). Each word gets `parts` (the other words in its sentence) for the app's gloss and picker.
 - Phrases: `content/phrases.tsv` — `id|phrase|pinyin|english|example|example pinyin|example english`. The example is the phrase in use, often with the reply you'll hear.
+- **Every sentence must be something a native speaker would actually say**, not just correct. The known-words rule pushes toward textbook Chinese; resist it. Watch for: lone adjective sentences that sound odd out of context (他很好 → 他人很好), bare statements nobody says (我有朋友 → 我有很多朋友), missing 了 where speech has it (我想你 → 我想你了), questions natives don't ask (你好吗 → 是你吗), and unrealistic details (a 4-digit phone number). 1.33 reviewed all 294 word sentences, 58 phrase examples and 31 dialogues and rewrote 22 (list in the changelog); borderline ones are worth checking with a native speaker.
+- Audio from a cloud session: edge-tts reads certifi's CA bundle directly, so behind a TLS-terminating proxy run the script with `certifi.where` patched to the proxy's bundle.
 - **Ids are permanent** — progress and audio files are keyed by them. Add new rows anywhere *without* an id; `npm run data` assigns the next free one and writes it into the file. Never change or reuse an existing id. Each word needs its own example sentence (the build checks). Simplified characters, mainland pinyin with 一/不 tone changes marked (yí ge, bú shì).
 - Dialogues: `content/dialogues.json` (`id`, `title`, `lines` of `s` speaker A/B, `zh`, `py`, `en`; `you` is the speaker you play in role-play, default B). No unlock settings: `npm run data` records which words and phrases cover each character (`cover`), and a dialogue opens at 70% known. Keep lines short (role-play) and to HSK 1 words; `node scripts/build-data.mjs --dialogues` lists characters outside HSK 1 (fine inside a phrase the learner studies). New ids are d32 onward; `npm run audio` voices A and B.
 - Sentence parts: `npm run data` tags every word sentence by rule (`scripts/structure.mjs`: word classes, prepositions 在/给/到 before a verb, clock times as When, numbers as the predicate when there's no verb). Where it's wrong, add a line to `content/structure.tsv`: `id|` and one role code per word (A talking to · S subject · W when · L where · H how · V verb · O object · T to · P particle · X set phrase); the build says if the word count is off. Review with `node scripts/build-data.mjs --structure`.
@@ -215,6 +217,9 @@ src/App.tsx         home + settings
 - New features should respect the profile above: whisper-friendly, no mic, no writing practice, offline-first.
 
 ## Changelog
+
+**1.33** (2026-12-08)
+- Rewrote sentences that were correct but not how people talk, with new audio. Words: 你人很好 (was 你很好), 是你吗？ (你好吗？), 他人很好, 她人也很好, 中国很大 (这是中国), 我有很多朋友 (我有朋友), 我想你了 (我想你), 我哥哥很忙, 我妈妈是老师, 我觉得这个很好, 我坐你边上吧, 猫在椅子下边, 我的房间是三零八 (a 4-digit phone number). Phrase examples: 你是哪国人？——我是美国人, 你周末做什么？——我一般在家看电影. Dialogues: bargaining (三十五，不能再便宜了), restaurant (这儿的饺子真好吃), on the phone (你要买什么吗？), directions (远吗？——不远，坐车十分钟), learning Chinese (你会写汉字吗？). English fixed for 我很好 ("I'm good"), 你几岁 (to a child), 他在读书 ("He's studying").
 
 **1.32** (2026-12-06)
 - Phrase reading cards show pinyin only over the individual characters you haven't learned, never over a whole word or phrase.
