@@ -2061,9 +2061,9 @@
   "en": "What country are you from?",
   "unit": "Phrases — Meeting people",
   "sentence": {
-   "zh": "你是哪国人？——我是美国人。",
-   "py": "Nǐ shì nǎ guó rén? — Wǒ shì Měiguó rén.",
-   "en": "Where are you from? — I'm American.",
+   "zh": "你是哪国人？你是中国人吗？",
+   "py": "Nǐ shì nǎ guó rén? Nǐ shì Zhōngguó rén ma?",
+   "en": "Where are you from? Are you Chinese?",
    "gloss": [
     {
      "id": "w001"
@@ -2081,18 +2081,19 @@
      "id": "w035"
     },
     {
-     "id": "w003"
+     "id": "w001"
     },
     {
      "id": "w004"
     },
     {
-     "zh": "美国",
-     "py": "Měiguó",
-     "en": "the US"
+     "id": "w036"
     },
     {
      "id": "w035"
+    },
+    {
+     "id": "w006"
     }
    ]
   },
@@ -2102,7 +2103,8 @@
    "w212",
    "w037",
    "w035",
-   "w003"
+   "w036",
+   "w006"
   ],
   "words": [
    "w001",
@@ -3478,9 +3480,9 @@
   "en": "What do you do on weekends?",
   "unit": "Phrases — Everyday conversation",
   "sentence": {
-   "zh": "你周末做什么？——我一般在家看电影。",
-   "py": "Nǐ zhōumò zuò shénme? — Wǒ yìbān zài jiā kàn diànyǐng.",
-   "en": "What do you do on weekends? — I usually watch movies at home.",
+   "zh": "你周末做什么？——我喜欢看电影。",
+   "py": "Nǐ zhōumò zuò shénme? — Wǒ xǐhuan kàn diànyǐng.",
+   "en": "What do you do on weekends? — I like watching movies.",
    "gloss": [
     {
      "id": "w001"
@@ -3500,15 +3502,7 @@
      "id": "w003"
     },
     {
-     "zh": "一般",
-     "py": "yìbān",
-     "en": "usually"
-    },
-    {
-     "id": "w157"
-    },
-    {
-     "id": "w076"
+     "id": "w173"
     },
     {
      "id": "w162"
@@ -3523,9 +3517,7 @@
    "w169",
    "w031",
    "w003",
-   "w041",
-   "w157",
-   "w076",
+   "w173",
    "w162",
    "w256"
   ],

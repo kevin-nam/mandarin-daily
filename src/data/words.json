@@ -74,102 +74,6 @@
   ]
  },
  {
-  "id": "w021",
-  "kind": "word",
-  "hanzi": "谢谢",
-  "pinyin": "xièxie",
-  "en": "thank you",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "谢谢你！",
-   "py": "Xièxie nǐ!",
-   "en": "Thank you!"
-  },
-  "parts": [
-   "w001"
-  ],
-  "structure": [
-   [
-    {
-     "role": "phrase",
-     "ids": [
-      "w021"
-     ],
-     "label": "Set phrase"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w001"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w022",
-  "kind": "word",
-  "hanzi": "不客气",
-  "pinyin": "bú kèqi",
-  "en": "you're welcome",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "不客气。",
-   "py": "Bú kèqi.",
-   "en": "You're welcome."
-  },
-  "parts": [],
-  "structure": [
-   [
-    {
-     "role": "phrase",
-     "ids": [
-      "w022"
-     ],
-     "label": "Set phrase"
-    }
-   ]
-  ]
- },
- {
-  "id": "w010",
-  "kind": "word",
-  "hanzi": "您",
-  "pinyin": "nín",
-  "en": "you (polite)",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "您好！",
-   "py": "Nín hǎo!",
-   "en": "Hello! (polite)"
-  },
-  "tones": [
-   2
-  ],
-  "parts": [
-   "w002"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w010"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w002"
-     ],
-     "label": "Describes"
-    }
-   ]
-  ]
- },
- {
   "id": "w005",
   "kind": "word",
   "hanzi": "很",
@@ -177,16 +81,15 @@
   "en": "very",
   "unit": "Unit 1 — First words",
   "sentence": {
-   "zh": "你人很好。",
-   "py": "Nǐ rén hěn hǎo.",
-   "en": "You're a nice person."
+   "zh": "你很好。",
+   "py": "Nǐ hěn hǎo.",
+   "en": "You're great."
   },
   "tones": [
    3
   ],
   "parts": [
    "w001",
-   "w035",
    "w002"
   ],
   "structure": [
@@ -194,8 +97,7 @@
     {
      "role": "subject",
      "ids": [
-      "w001",
-      "w035"
+      "w001"
      ],
      "label": "Subject"
     },
@@ -257,6 +159,48 @@
       "w002"
      ],
      "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w006",
+  "kind": "word",
+  "hanzi": "吗",
+  "pinyin": "ma",
+  "en": "(question particle)",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "你好吗？",
+   "py": "Nǐ hǎo ma?",
+   "en": "How are you? (often just 你好)"
+  },
+  "parts": [
+   "w001",
+   "w002"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w001"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w002"
+     ],
+     "label": "Describes"
+    },
+    {
+     "role": "particle",
+     "ids": [
+      "w006"
+     ],
+     "label": "Yes/no question"
     }
    ]
   ]
@@ -406,48 +350,6 @@
   ]
  },
  {
-  "id": "w006",
-  "kind": "word",
-  "hanzi": "吗",
-  "pinyin": "ma",
-  "en": "(question particle)",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "是你吗？",
-   "py": "Shì nǐ ma?",
-   "en": "Is that you?"
-  },
-  "parts": [
-   "w004",
-   "w001"
-  ],
-  "structure": [
-   [
-    {
-     "role": "verb",
-     "ids": [
-      "w004"
-     ],
-     "label": "Is"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w001"
-     ],
-     "label": "Object"
-    },
-    {
-     "role": "particle",
-     "ids": [
-      "w006"
-     ],
-     "label": "Yes/no question"
-    }
-   ]
-  ]
- },
- {
   "id": "w008",
   "kind": "word",
   "hanzi": "不",
@@ -493,6 +395,102 @@
   ]
  },
  {
+  "id": "w021",
+  "kind": "word",
+  "hanzi": "谢谢",
+  "pinyin": "xièxie",
+  "en": "thank you",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "谢谢你！",
+   "py": "Xièxie nǐ!",
+   "en": "Thank you!"
+  },
+  "parts": [
+   "w001"
+  ],
+  "structure": [
+   [
+    {
+     "role": "phrase",
+     "ids": [
+      "w021"
+     ],
+     "label": "Set phrase"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w001"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w022",
+  "kind": "word",
+  "hanzi": "不客气",
+  "pinyin": "bú kèqi",
+  "en": "you're welcome",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "不客气。",
+   "py": "Bú kèqi.",
+   "en": "You're welcome."
+  },
+  "parts": [],
+  "structure": [
+   [
+    {
+     "role": "phrase",
+     "ids": [
+      "w022"
+     ],
+     "label": "Set phrase"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w010",
+  "kind": "word",
+  "hanzi": "您",
+  "pinyin": "nín",
+  "en": "you (polite)",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "您好！",
+   "py": "Nín hǎo!",
+   "en": "Hello! (polite)"
+  },
+  "tones": [
+   2
+  ],
+  "parts": [
+   "w002"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w010"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w002"
+     ],
+     "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
   "id": "w011",
   "kind": "word",
   "hanzi": "他",
@@ -500,15 +498,14 @@
   "en": "he; him",
   "unit": "Unit 1 — First words",
   "sentence": {
-   "zh": "他人很好。",
-   "py": "Tā rén hěn hǎo.",
-   "en": "He's a nice guy."
+   "zh": "他很好。",
+   "py": "Tā hěn hǎo.",
+   "en": "He's well."
   },
   "tones": [
    1
   ],
   "parts": [
-   "w035",
    "w005",
    "w002"
   ],
@@ -517,14 +514,60 @@
     {
      "role": "subject",
      "ids": [
-      "w011",
-      "w035"
+      "w011"
      ],
      "label": "Subject"
     },
     {
      "role": "how",
      "ids": [
+      "w005"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w002"
+     ],
+     "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w012",
+  "kind": "word",
+  "hanzi": "她",
+  "pinyin": "tā",
+  "en": "she; her",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "她也很好。",
+   "py": "Tā yě hěn hǎo.",
+   "en": "She's well too."
+  },
+  "tones": [
+   1
+  ],
+  "parts": [
+   "w009",
+   "w005",
+   "w002"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w012"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "how",
+     "ids": [
+      "w009",
       "w005"
      ],
      "label": "How"
@@ -1272,6 +1315,99 @@
   ]
  },
  {
+  "id": "w036",
+  "kind": "word",
+  "hanzi": "中国",
+  "pinyin": "Zhōngguó",
+  "en": "China",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "这是中国。",
+   "py": "Zhè shì Zhōngguó.",
+   "en": "This is China."
+  },
+  "tones": [
+   1,
+   2
+  ],
+  "parts": [
+   "w210",
+   "w004"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w210"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w004"
+     ],
+     "label": "Is"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w036"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w035",
+  "kind": "word",
+  "hanzi": "人",
+  "pinyin": "rén",
+  "en": "person",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "他是中国人。",
+   "py": "Tā shì Zhōngguó rén.",
+   "en": "He is Chinese."
+  },
+  "tones": [
+   2
+  ],
+  "parts": [
+   "w011",
+   "w004",
+   "w036"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w011"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w004"
+     ],
+     "label": "Is"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w036",
+      "w035"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
   "id": "w156",
   "kind": "word",
   "hanzi": "没有",
@@ -1359,197 +1495,44 @@
   ]
  },
  {
-  "id": "w012",
+  "id": "w170",
   "kind": "word",
-  "hanzi": "她",
-  "pinyin": "tā",
-  "en": "she; her",
+  "hanzi": "想",
+  "pinyin": "xiǎng",
+  "en": "to want; to think; to miss",
   "unit": "Unit 1 — First words",
   "sentence": {
-   "zh": "她人也很好。",
-   "py": "Tā rén yě hěn hǎo.",
-   "en": "She's nice too."
+   "zh": "我想你。",
+   "py": "Wǒ xiǎng nǐ.",
+   "en": "I miss you."
   },
   "tones": [
-   1
+   3
   ],
   "parts": [
-   "w035",
-   "w009",
-   "w005",
-   "w002"
+   "w003",
+   "w001"
   ],
   "structure": [
    [
     {
      "role": "subject",
      "ids": [
-      "w012",
-      "w035"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w009",
-      "w005"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w002"
-     ],
-     "label": "Describes"
-    }
-   ]
-  ]
- },
- {
-  "id": "w029",
-  "kind": "word",
-  "hanzi": "叫",
-  "pinyin": "jiào",
-  "en": "to be called; to call",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "他叫什么名字？",
-   "py": "Tā jiào shénme míngzi?",
-   "en": "What's his name?"
-  },
-  "tones": [
-   4
-  ],
-  "parts": [
-   "w011",
-   "w031",
-   "w030"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w011"
+      "w003"
      ],
      "label": "Subject"
     },
     {
      "role": "verb",
      "ids": [
-      "w029"
+      "w170"
      ],
      "label": "Verb"
     },
     {
      "role": "object",
-     "ids": [
-      "w031",
-      "w030"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w030",
-  "kind": "word",
-  "hanzi": "名字",
-  "pinyin": "míngzi",
-  "en": "name",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "你叫什么名字？",
-   "py": "Nǐ jiào shénme míngzi?",
-   "en": "What's your name?"
-  },
-  "parts": [
-   "w001",
-   "w029",
-   "w031"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
      "ids": [
       "w001"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w029"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w031",
-      "w030"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w027",
-  "kind": "word",
-  "hanzi": "请问",
-  "pinyin": "qǐngwèn",
-  "en": "excuse me, may I ask",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "请问，你叫什么名字？",
-   "py": "Qǐngwèn, nǐ jiào shénme míngzi?",
-   "en": "Excuse me, what's your name?"
-  },
-  "tones": [
-   3,
-   4
-  ],
-  "parts": [
-   "w001",
-   "w029",
-   "w031",
-   "w030"
-  ],
-  "structure": [
-   [
-    {
-     "role": "phrase",
-     "ids": [
-      "w027"
-     ],
-     "label": "Set phrase"
-    }
-   ],
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w001"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w029"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w031",
-      "w030"
      ],
      "label": "Object"
     }
@@ -1596,534 +1579,6 @@
       "w062"
      ],
      "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w036",
-  "kind": "word",
-  "hanzi": "中国",
-  "pinyin": "Zhōngguó",
-  "en": "China",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "中国很大。",
-   "py": "Zhōngguó hěn dà.",
-   "en": "China is big."
-  },
-  "tones": [
-   1,
-   2
-  ],
-  "parts": [
-   "w005",
-   "w265"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w036"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w005"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w265"
-     ],
-     "label": "Describes"
-    }
-   ]
-  ]
- },
- {
-  "id": "w035",
-  "kind": "word",
-  "hanzi": "人",
-  "pinyin": "rén",
-  "en": "person",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "他是中国人。",
-   "py": "Tā shì Zhōngguó rén.",
-   "en": "He is Chinese."
-  },
-  "tones": [
-   2
-  ],
-  "parts": [
-   "w011",
-   "w004",
-   "w036"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w011"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w004"
-     ],
-     "label": "Is"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w036",
-      "w035"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w155",
-  "kind": "word",
-  "hanzi": "有",
-  "pinyin": "yǒu",
-  "en": "to have; there is",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我有很多朋友。",
-   "py": "Wǒ yǒu hěn duō péngyou.",
-   "en": "I have a lot of friends."
-  },
-  "tones": [
-   3
-  ],
-  "parts": [
-   "w003",
-   "w005",
-   "w060",
-   "w038"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w155"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w005",
-      "w060",
-      "w038"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w041",
-  "kind": "word",
-  "hanzi": "一",
-  "pinyin": "yī",
-  "en": "one",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我有一个朋友。",
-   "py": "Wǒ yǒu yí ge péngyou.",
-   "en": "I have a friend."
-  },
-  "tones": [
-   1
-  ],
-  "parts": [
-   "w003",
-   "w155",
-   "w062",
-   "w038"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w155"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w041",
-      "w062",
-      "w038"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w058",
-  "kind": "word",
-  "hanzi": "几",
-  "pinyin": "jǐ",
-  "en": "how many; a few",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "你有几个朋友？",
-   "py": "Nǐ yǒu jǐ ge péngyou?",
-   "en": "How many friends do you have?"
-  },
-  "tones": [
-   3
-  ],
-  "parts": [
-   "w001",
-   "w155",
-   "w062",
-   "w038"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w001"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w155"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w058",
-      "w062",
-      "w038"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w054",
-  "kind": "word",
-  "hanzi": "两",
-  "pinyin": "liǎng",
-  "en": "two (with measure words)",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我有两个朋友。",
-   "py": "Wǒ yǒu liǎng ge péngyou.",
-   "en": "I have two friends."
-  },
-  "tones": [
-   3
-  ],
-  "parts": [
-   "w003",
-   "w155",
-   "w062",
-   "w038"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w155"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w054",
-      "w062",
-      "w038"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w157",
-  "kind": "word",
-  "hanzi": "在",
-  "pinyin": "zài",
-  "en": "at; in; to be at",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "他在吗？",
-   "py": "Tā zài ma?",
-   "en": "Is he in?"
-  },
-  "tones": [
-   4
-  ],
-  "parts": [
-   "w011",
-   "w006"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w011"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w157"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "particle",
-     "ids": [
-      "w006"
-     ],
-     "label": "Yes/no question"
-    }
-   ]
-  ]
- },
- {
-  "id": "w076",
-  "kind": "word",
-  "hanzi": "家",
-  "pinyin": "jiā",
-  "en": "home; family",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我在家。",
-   "py": "Wǒ zài jiā.",
-   "en": "I'm at home."
-  },
-  "tones": [
-   1
-  ],
-  "parts": [
-   "w003",
-   "w157"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w157"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w076"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w218",
-  "kind": "word",
-  "hanzi": "哪儿",
-  "pinyin": "nǎr",
-  "en": "where",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "你在哪儿？",
-   "py": "Nǐ zài nǎr?",
-   "en": "Where are you?"
-  },
-  "parts": [
-   "w001",
-   "w157"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w001"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w157"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w218"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w102",
-  "kind": "word",
-  "hanzi": "今天",
-  "pinyin": "jīntiān",
-  "en": "today",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我今天很高兴。",
-   "py": "Wǒ jīntiān hěn gāoxìng.",
-   "en": "I'm very happy today."
-  },
-  "tones": [
-   1,
-   1
-  ],
-  "parts": [
-   "w003",
-   "w005",
-   "w033"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "when",
-     "ids": [
-      "w102"
-     ],
-     "label": "When"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w005"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w033"
-     ],
-     "label": "Describes"
-    }
-   ]
-  ]
- },
- {
-  "id": "w170",
-  "kind": "word",
-  "hanzi": "想",
-  "pinyin": "xiǎng",
-  "en": "to want; to think; to miss",
-  "unit": "Unit 1 — First words",
-  "sentence": {
-   "zh": "我想你了。",
-   "py": "Wǒ xiǎng nǐ le.",
-   "en": "I miss you."
-  },
-  "tones": [
-   3
-  ],
-  "parts": [
-   "w003",
-   "w001",
-   "w293"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w170"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w001"
-     ],
-     "label": "Object"
-    },
-    {
-     "role": "particle",
-     "ids": [
-      "w293"
-     ],
-     "label": "Done / change"
     }
    ]
   ]
@@ -2352,6 +1807,192 @@
       "w293"
      ],
      "label": "Done / change"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w157",
+  "kind": "word",
+  "hanzi": "在",
+  "pinyin": "zài",
+  "en": "at; in; to be at",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "他在吗？",
+   "py": "Tā zài ma?",
+   "en": "Is he in?"
+  },
+  "tones": [
+   4
+  ],
+  "parts": [
+   "w011",
+   "w006"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w011"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w157"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "particle",
+     "ids": [
+      "w006"
+     ],
+     "label": "Yes/no question"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w076",
+  "kind": "word",
+  "hanzi": "家",
+  "pinyin": "jiā",
+  "en": "home; family",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "我在家。",
+   "py": "Wǒ zài jiā.",
+   "en": "I'm at home."
+  },
+  "tones": [
+   1
+  ],
+  "parts": [
+   "w003",
+   "w157"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w157"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w076"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w218",
+  "kind": "word",
+  "hanzi": "哪儿",
+  "pinyin": "nǎr",
+  "en": "where",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "你在哪儿？",
+   "py": "Nǐ zài nǎr?",
+   "en": "Where are you?"
+  },
+  "parts": [
+   "w001",
+   "w157"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w001"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w157"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w218"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w102",
+  "kind": "word",
+  "hanzi": "今天",
+  "pinyin": "jīntiān",
+  "en": "today",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "我今天很高兴。",
+   "py": "Wǒ jīntiān hěn gāoxìng.",
+   "en": "I'm very happy today."
+  },
+  "tones": [
+   1,
+   1
+  ],
+  "parts": [
+   "w003",
+   "w005",
+   "w033"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "when",
+     "ids": [
+      "w102"
+     ],
+     "label": "When"
+    },
+    {
+     "role": "how",
+     "ids": [
+      "w005"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w033"
+     ],
+     "label": "Describes"
     }
    ]
   ]
@@ -2844,23 +2485,68 @@
   ]
  },
  {
-  "id": "w072",
+  "id": "w029",
   "kind": "word",
-  "hanzi": "岁",
-  "pinyin": "suì",
-  "en": "years old",
+  "hanzi": "叫",
+  "pinyin": "jiào",
+  "en": "to be called; to call",
   "unit": "Unit 1 — First words",
   "sentence": {
-   "zh": "你几岁？",
-   "py": "Nǐ jǐ suì?",
-   "en": "How old are you? (to a child)"
+   "zh": "他叫什么名字？",
+   "py": "Tā jiào shénme míngzi?",
+   "en": "What's his name?"
   },
   "tones": [
    4
   ],
   "parts": [
+   "w011",
+   "w031",
+   "w030"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w011"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w029"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w031",
+      "w030"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w030",
+  "kind": "word",
+  "hanzi": "名字",
+  "pinyin": "míngzi",
+  "en": "name",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "你叫什么名字？",
+   "py": "Nǐ jiào shénme míngzi?",
+   "en": "What's your name?"
+  },
+  "parts": [
    "w001",
-   "w058"
+   "w029",
+   "w031"
   ],
   "structure": [
    [
@@ -2874,10 +2560,75 @@
     {
      "role": "verb",
      "ids": [
-      "w058",
-      "w072"
+      "w029"
      ],
-     "label": "Is"
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w031",
+      "w030"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w027",
+  "kind": "word",
+  "hanzi": "请问",
+  "pinyin": "qǐngwèn",
+  "en": "excuse me, may I ask",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "请问，你叫什么名字？",
+   "py": "Qǐngwèn, nǐ jiào shénme míngzi?",
+   "en": "Excuse me, what's your name?"
+  },
+  "tones": [
+   3,
+   4
+  ],
+  "parts": [
+   "w001",
+   "w029",
+   "w031",
+   "w030"
+  ],
+  "structure": [
+   [
+    {
+     "role": "phrase",
+     "ids": [
+      "w027"
+     ],
+     "label": "Set phrase"
+    }
+   ],
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w001"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w029"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w031",
+      "w030"
+     ],
+     "label": "Object"
     }
    ]
   ]
@@ -2922,6 +2673,241 @@
       "w002"
      ],
      "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w155",
+  "kind": "word",
+  "hanzi": "有",
+  "pinyin": "yǒu",
+  "en": "to have; there is",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "我有很多朋友。",
+   "py": "Wǒ yǒu hěn duō péngyou.",
+   "en": "I have a lot of friends."
+  },
+  "tones": [
+   3
+  ],
+  "parts": [
+   "w003",
+   "w005",
+   "w060",
+   "w038"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w155"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w005",
+      "w060",
+      "w038"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w041",
+  "kind": "word",
+  "hanzi": "一",
+  "pinyin": "yī",
+  "en": "one",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "我有一个朋友。",
+   "py": "Wǒ yǒu yí ge péngyou.",
+   "en": "I have a friend."
+  },
+  "tones": [
+   1
+  ],
+  "parts": [
+   "w003",
+   "w155",
+   "w062",
+   "w038"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w155"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w041",
+      "w062",
+      "w038"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w058",
+  "kind": "word",
+  "hanzi": "几",
+  "pinyin": "jǐ",
+  "en": "how many; a few",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "你有几个朋友？",
+   "py": "Nǐ yǒu jǐ ge péngyou?",
+   "en": "How many friends do you have?"
+  },
+  "tones": [
+   3
+  ],
+  "parts": [
+   "w001",
+   "w155",
+   "w062",
+   "w038"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w001"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w155"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w058",
+      "w062",
+      "w038"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w054",
+  "kind": "word",
+  "hanzi": "两",
+  "pinyin": "liǎng",
+  "en": "two (with measure words)",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "我有两个朋友。",
+   "py": "Wǒ yǒu liǎng ge péngyou.",
+   "en": "I have two friends."
+  },
+  "tones": [
+   3
+  ],
+  "parts": [
+   "w003",
+   "w155",
+   "w062",
+   "w038"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w155"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w054",
+      "w062",
+      "w038"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w072",
+  "kind": "word",
+  "hanzi": "岁",
+  "pinyin": "suì",
+  "en": "years old",
+  "unit": "Unit 1 — First words",
+  "sentence": {
+   "zh": "你几岁？",
+   "py": "Nǐ jǐ suì?",
+   "en": "How old are you? (to a child)"
+  },
+  "tones": [
+   4
+  ],
+  "parts": [
+   "w001",
+   "w058"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w001"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w058",
+      "w072"
+     ],
+     "label": "Is"
     }
    ]
   ]
@@ -4222,14 +4208,14 @@
   "en": "older brother",
   "unit": "Unit 3 — Family & people",
   "sentence": {
-   "zh": "我哥哥很忙。",
-   "py": "Wǒ gēge hěn máng.",
-   "en": "My older brother is very busy."
+   "zh": "我哥哥很高兴。",
+   "py": "Wǒ gēge hěn gāoxìng.",
+   "en": "My older brother is very happy."
   },
   "parts": [
    "w003",
    "w005",
-   "w274"
+   "w033"
   ],
   "structure": [
    [
@@ -4251,7 +4237,7 @@
     {
      "role": "verb",
      "ids": [
-      "w274"
+      "w033"
      ],
      "label": "Describes"
     }
@@ -4587,14 +4573,14 @@
   "en": "mom",
   "unit": "Unit 3 — Family & people",
   "sentence": {
-   "zh": "我妈妈是老师。",
-   "py": "Wǒ māma shì lǎoshī.",
-   "en": "My mom is a teacher."
+   "zh": "我妈妈是医生。",
+   "py": "Wǒ māma shì yīshēng.",
+   "en": "My mom is a doctor."
   },
   "parts": [
    "w003",
    "w004",
-   "w092"
+   "w095"
   ],
   "structure": [
    [
@@ -4616,7 +4602,7 @@
     {
      "role": "object",
      "ids": [
-      "w092"
+      "w095"
      ],
      "label": "Object"
     }
@@ -8344,14 +8330,12 @@
   "en": "to feel; to think",
   "unit": "Unit 6 — Core verbs",
   "sentence": {
-   "zh": "我觉得这个很好。",
-   "py": "Wǒ juéde zhège hěn hǎo.",
-   "en": "I think this one is good."
+   "zh": "我觉得很好。",
+   "py": "Wǒ juéde hěn hǎo.",
+   "en": "I think it's good."
   },
   "parts": [
    "w003",
-   "w210",
-   "w062",
    "w005",
    "w002"
   ],
@@ -8372,14 +8356,18 @@
      "label": "Verb"
     },
     {
-     "role": "object",
+     "role": "how",
      "ids": [
-      "w210",
-      "w062",
-      "w005",
+      "w005"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
       "w002"
      ],
-     "label": "Object"
+     "label": "Describes"
     }
    ]
   ]
@@ -10818,9 +10806,9 @@
   "en": "side",
   "unit": "Unit 7 — This, that, where, questions",
   "sentence": {
-   "zh": "我坐你边上吧。",
-   "py": "Wǒ zuò nǐ biānshang ba.",
-   "en": "I'll sit next to you."
+   "zh": "我坐你边上。",
+   "py": "Wǒ zuò nǐ biān shang.",
+   "en": "I'll sit beside you."
   },
   "tones": [
    1
@@ -10829,8 +10817,7 @@
    "w003",
    "w187",
    "w001",
-   "w228",
-   "w294"
+   "w228"
   ],
   "structure": [
    [
@@ -10856,13 +10843,6 @@
       "w228"
      ],
      "label": "Where"
-    },
-    {
-     "role": "particle",
-     "ids": [
-      "w294"
-     ],
-     "label": "Suggestion"
     }
    ]
   ]
@@ -11804,6 +11784,61 @@
   ]
  },
  {
+  "id": "w051",
+  "kind": "word",
+  "hanzi": "零",
+  "pinyin": "líng",
+  "en": "zero",
+  "unit": "Unit 9 — Things",
+  "sentence": {
+   "zh": "我的电话是六八零九。",
+   "py": "Wǒ de diànhuà shì liù bā líng jiǔ.",
+   "en": "My phone number is 6809."
+  },
+  "tones": [
+   2
+  ],
+  "parts": [
+   "w003",
+   "w034",
+   "w253",
+   "w004",
+   "w046",
+   "w048",
+   "w049"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003",
+      "w034",
+      "w253"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w004"
+     ],
+     "label": "Is"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w046",
+      "w048",
+      "w051",
+      "w049"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
   "id": "w233",
   "kind": "word",
   "hanzi": "学校",
@@ -11849,6 +11884,118 @@
       "w265"
      ],
      "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w255",
+  "kind": "word",
+  "hanzi": "电视",
+  "pinyin": "diànshì",
+  "en": "television",
+  "unit": "Unit 9 — Things",
+  "sentence": {
+   "zh": "我不喜欢看电视。",
+   "py": "Wǒ bù xǐhuan kàn diànshì.",
+   "en": "I don't like watching TV."
+  },
+  "tones": [
+   4,
+   4
+  ],
+  "parts": [
+   "w003",
+   "w008",
+   "w173",
+   "w162"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "how",
+     "ids": [
+      "w008"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w173",
+      "w162"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w255"
+     ],
+     "label": "Object"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w256",
+  "kind": "word",
+  "hanzi": "电影",
+  "pinyin": "diànyǐng",
+  "en": "movie",
+  "unit": "Unit 9 — Things",
+  "sentence": {
+   "zh": "我们去看电影吧。",
+   "py": "Wǒmen qù kàn diànyǐng ba.",
+   "en": "Let's go see a movie."
+  },
+  "tones": [
+   4,
+   3
+  ],
+  "parts": [
+   "w015",
+   "w158",
+   "w162",
+   "w294"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w015"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w158",
+      "w162"
+     ],
+     "label": "Verb"
+    },
+    {
+     "role": "object",
+     "ids": [
+      "w256"
+     ],
+     "label": "Object"
+    },
+    {
+     "role": "particle",
+     "ids": [
+      "w294"
+     ],
+     "label": "Suggestion"
     }
    ]
   ]
@@ -12013,118 +12160,6 @@
   ]
  },
  {
-  "id": "w255",
-  "kind": "word",
-  "hanzi": "电视",
-  "pinyin": "diànshì",
-  "en": "television",
-  "unit": "Unit 9 — Things",
-  "sentence": {
-   "zh": "我不喜欢看电视。",
-   "py": "Wǒ bù xǐhuan kàn diànshì.",
-   "en": "I don't like watching TV."
-  },
-  "tones": [
-   4,
-   4
-  ],
-  "parts": [
-   "w003",
-   "w008",
-   "w173",
-   "w162"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w008"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w173",
-      "w162"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w255"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w256",
-  "kind": "word",
-  "hanzi": "电影",
-  "pinyin": "diànyǐng",
-  "en": "movie",
-  "unit": "Unit 9 — Things",
-  "sentence": {
-   "zh": "我们去看电影吧。",
-   "py": "Wǒmen qù kàn diànyǐng ba.",
-   "en": "Let's go see a movie."
-  },
-  "tones": [
-   4,
-   3
-  ],
-  "parts": [
-   "w015",
-   "w158",
-   "w162",
-   "w294"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w015"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w158",
-      "w162"
-     ],
-     "label": "Verb"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w256"
-     ],
-     "label": "Object"
-    },
-    {
-     "role": "particle",
-     "ids": [
-      "w294"
-     ],
-     "label": "Suggestion"
-    }
-   ]
-  ]
- },
- {
   "id": "w258",
   "kind": "word",
   "hanzi": "桌子",
@@ -12168,56 +12203,6 @@
       "w145"
      ],
      "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w239",
-  "kind": "word",
-  "hanzi": "商店",
-  "pinyin": "shāngdiàn",
-  "en": "store",
-  "unit": "Unit 8 — Places & directions",
-  "sentence": {
-   "zh": "这个商店很大。",
-   "py": "Zhège shāngdiàn hěn dà.",
-   "en": "This store is very big."
-  },
-  "tones": [
-   1,
-   4
-  ],
-  "parts": [
-   "w210",
-   "w062",
-   "w005",
-   "w265"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w210",
-      "w062",
-      "w239"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w005"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w265"
-     ],
-     "label": "Describes"
     }
    ]
   ]
@@ -12493,128 +12478,26 @@
   ]
  },
  {
-  "id": "w244",
+  "id": "w239",
   "kind": "word",
-  "hanzi": "房间",
-  "pinyin": "fángjiān",
-  "en": "room",
+  "hanzi": "商店",
+  "pinyin": "shāngdiàn",
+  "en": "store",
   "unit": "Unit 8 — Places & directions",
   "sentence": {
-   "zh": "我的房间很小。",
-   "py": "Wǒ de fángjiān hěn xiǎo.",
-   "en": "My room is small."
+   "zh": "这个商店很大。",
+   "py": "Zhège shāngdiàn hěn dà.",
+   "en": "This store is very big."
   },
   "tones": [
-   2,
-   1
-  ],
-  "parts": [
-   "w003",
-   "w034",
-   "w005",
-   "w266"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003",
-      "w034",
-      "w244"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "how",
-     "ids": [
-      "w005"
-     ],
-     "label": "How"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w266"
-     ],
-     "label": "Describes"
-    }
-   ]
-  ]
- },
- {
-  "id": "w051",
-  "kind": "word",
-  "hanzi": "零",
-  "pinyin": "líng",
-  "en": "zero",
-  "unit": "Unit 9 — Things",
-  "sentence": {
-   "zh": "我的房间是三零八。",
-   "py": "Wǒ de fángjiān shì sān líng bā.",
-   "en": "My room is 308."
-  },
-  "tones": [
-   2
-  ],
-  "parts": [
-   "w003",
-   "w034",
-   "w244",
-   "w004",
-   "w043",
-   "w048"
-  ],
-  "structure": [
-   [
-    {
-     "role": "subject",
-     "ids": [
-      "w003",
-      "w034",
-      "w244"
-     ],
-     "label": "Subject"
-    },
-    {
-     "role": "verb",
-     "ids": [
-      "w004"
-     ],
-     "label": "Is"
-    },
-    {
-     "role": "object",
-     "ids": [
-      "w043",
-      "w051",
-      "w048"
-     ],
-     "label": "Object"
-    }
-   ]
-  ]
- },
- {
-  "id": "w265",
-  "kind": "word",
-  "hanzi": "大",
-  "pinyin": "dà",
-  "en": "big",
-  "unit": "Unit 10 — Describing things",
-  "sentence": {
-   "zh": "这个房间很大。",
-   "py": "Zhège fángjiān hěn dà.",
-   "en": "This room is big."
-  },
-  "tones": [
+   1,
    4
   ],
   "parts": [
    "w210",
    "w062",
-   "w244",
-   "w005"
+   "w005",
+   "w265"
   ],
   "structure": [
    [
@@ -12623,7 +12506,7 @@
      "ids": [
       "w210",
       "w062",
-      "w244"
+      "w239"
      ],
      "label": "Subject"
     },
@@ -12694,6 +12577,56 @@
   ]
  },
  {
+  "id": "w244",
+  "kind": "word",
+  "hanzi": "房间",
+  "pinyin": "fángjiān",
+  "en": "room",
+  "unit": "Unit 8 — Places & directions",
+  "sentence": {
+   "zh": "我的房间很小。",
+   "py": "Wǒ de fángjiān hěn xiǎo.",
+   "en": "My room is small."
+  },
+  "tones": [
+   2,
+   1
+  ],
+  "parts": [
+   "w003",
+   "w034",
+   "w005",
+   "w266"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w003",
+      "w034",
+      "w244"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "how",
+     "ids": [
+      "w005"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w266"
+     ],
+     "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
   "id": "w259",
   "kind": "word",
   "hanzi": "椅子",
@@ -12733,6 +12666,55 @@
      "role": "verb",
      "ids": [
       "w266"
+     ],
+     "label": "Describes"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "w265",
+  "kind": "word",
+  "hanzi": "大",
+  "pinyin": "dà",
+  "en": "big",
+  "unit": "Unit 10 — Describing things",
+  "sentence": {
+   "zh": "这个房间很大。",
+   "py": "Zhège fángjiān hěn dà.",
+   "en": "This room is big."
+  },
+  "tones": [
+   4
+  ],
+  "parts": [
+   "w210",
+   "w062",
+   "w244",
+   "w005"
+  ],
+  "structure": [
+   [
+    {
+     "role": "subject",
+     "ids": [
+      "w210",
+      "w062",
+      "w244"
+     ],
+     "label": "Subject"
+    },
+    {
+     "role": "how",
+     "ids": [
+      "w005"
+     ],
+     "label": "How"
+    },
+    {
+     "role": "verb",
+     "ids": [
+      "w265"
      ],
      "label": "Describes"
     }

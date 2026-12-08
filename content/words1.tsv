@@ -2,9 +2,9 @@
 # Unit 1 — First words
 w001|你|nǐ|you|你好！|Nǐ hǎo!|Hello!
 w002|好|hǎo|good; well|很好！|Hěn hǎo!|Very good!
-w005|很|hěn|very|你人很好。|Nǐ rén hěn hǎo.|You're a nice person.
+w005|很|hěn|very|你很好。|Nǐ hěn hǎo.|You're great.
 w003|我|wǒ|I; me|我很好。|Wǒ hěn hǎo.|I'm good.
-w006|吗|ma|(question particle)|是你吗？|Shì nǐ ma?|Is that you?
+w006|吗|ma|(question particle)|你好吗？|Nǐ hǎo ma?|How are you? (often just 你好)
 w007|呢|ne|(follow-up question particle)|我很好，你呢？|Wǒ hěn hǎo, nǐ ne?|I'm well, and you?
 w009|也|yě|also; too|我也很好。|Wǒ yě hěn hǎo.|I'm well too.
 w004|是|shì|to be|是我。|Shì wǒ.|It's me.
@@ -12,8 +12,8 @@ w008|不|bù|not; no|不是我。|Bú shì wǒ.|It wasn't me.
 w021|谢谢|xièxie|thank you|谢谢你！|Xièxie nǐ!|Thank you!
 w022|不客气|bú kèqi|you're welcome|不客气。|Bú kèqi.|You're welcome.
 w010|您|nín|you (polite)|您好！|Nín hǎo!|Hello! (polite)
-w011|他|tā|he; him|他人很好。|Tā rén hěn hǎo.|He's a nice guy.
-w012|她|tā|she; her|她人也很好。|Tā rén yě hěn hǎo.|She's nice too.
+w011|他|tā|he; him|他很好。|Tā hěn hǎo.|He's well.
+w012|她|tā|she; her|她也很好。|Tā yě hěn hǎo.|She's well too.
 w225|谁|shéi|who|他是谁？|Tā shì shéi?|Who is he?
 w210|这|zhè|this|这是谁？|Zhè shì shéi?|Who is this?
 w031|什么|shénme|what|这是什么？|Zhè shì shénme?|What is this?
@@ -34,7 +34,7 @@ w030|名字|míngzi|name|你叫什么名字？|Nǐ jiào shénme míngzi?|What's
 w027|请问|qǐngwèn|excuse me, may I ask|请问，你叫什么名字？|Qǐngwèn, nǐ jiào shénme míngzi?|Excuse me, what's your name?
 w033|高兴|gāoxìng|happy; glad|我很高兴。|Wǒ hěn gāoxìng.|I'm very happy.
 w032|认识|rènshi|to know (a person)|认识你很高兴。|Rènshi nǐ hěn gāoxìng.|Nice to meet you.
-w036|中国|Zhōngguó|China|中国很大。|Zhōngguó hěn dà.|China is big.
+w036|中国|Zhōngguó|China|这是中国。|Zhè shì Zhōngguó.|This is China.
 w035|人|rén|person|他是中国人。|Tā shì Zhōngguó rén.|He is Chinese.
 w155|有|yǒu|to have; there is|我有很多朋友。|Wǒ yǒu hěn duō péngyou.|I have a lot of friends.
 w156|没有|méiyǒu|not have; there isn't|我没有。|Wǒ méiyǒu.|I don't have any.
@@ -42,7 +42,7 @@ w062|个|gè|(general measure word)|这个是我的。|Zhège shì wǒ de.|This 
 w041|一|yī|one|我有一个朋友。|Wǒ yǒu yí ge péngyou.|I have a friend.
 w058|几|jǐ|how many; a few|你有几个朋友？|Nǐ yǒu jǐ ge péngyou?|How many friends do you have?
 w054|两|liǎng|two (with measure words)|我有两个朋友。|Wǒ yǒu liǎng ge péngyou.|I have two friends.
-w170|想|xiǎng|to want; to think; to miss|我想你了。|Wǒ xiǎng nǐ le.|I miss you.
+w170|想|xiǎng|to want; to think; to miss|我想你。|Wǒ xiǎng nǐ.|I miss you.
 w171|要|yào|to want; will; need|我要这个。|Wǒ yào zhège.|I want this one.
 w158|去|qù|to go|你想去吗？|Nǐ xiǎng qù ma?|Do you want to go?
 w133|吃|chī|to eat|你想吃什么？|Nǐ xiǎng chī shénme?|What do you want to eat?
@@ -103,8 +103,8 @@ w075|元|yuán|yuan (written)|这本书二十元。|Zhè běn shū èrshí yuán
 # Unit 3 — Family & people
 w077|家人|jiārén|family member|我很爱我的家人。|Wǒ hěn ài wǒ de jiārén.|I love my family very much.
 w078|爸爸|bàba|dad|我爸爸是医生。|Wǒ bàba shì yīshēng.|My dad is a doctor.
-w079|妈妈|māma|mom|我妈妈是老师。|Wǒ māma shì lǎoshī.|My mom is a teacher.
-w080|哥哥|gēge|older brother|我哥哥很忙。|Wǒ gēge hěn máng.|My older brother is very busy.
+w079|妈妈|māma|mom|我妈妈是医生。|Wǒ māma shì yīshēng.|My mom is a doctor.
+w080|哥哥|gēge|older brother|我哥哥很高兴。|Wǒ gēge hěn gāoxìng.|My older brother is very happy.
 w081|姐姐|jiějie|older sister|我姐姐在公司工作。|Wǒ jiějie zài gōngsī gōngzuò.|My older sister works at a company.
 w082|弟弟|dìdi|younger brother|我弟弟六岁。|Wǒ dìdi liù suì.|My younger brother is six.
 w083|妹妹|mèimei|younger sister|我妹妹喜欢猫。|Wǒ mèimei xǐhuan māo.|My younger sister likes cats.
