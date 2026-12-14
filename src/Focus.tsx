@@ -1,6 +1,6 @@
 import { WORD_BY_ID } from './data'
 import {
-  LADDER_PASS, LADDER_WINDOW, TONE_LEVELS, cardKey, ladderName, ladderRecent, level, toneLevel, trickyReads, type AppState,
+  LADDER_PASS, LADDER_WINDOW, PAIR_PASS, PAIR_STEPS, PAIR_WINDOW, TONE_LEVELS, TONE_NAMES, cardKey, ladderName, ladderRecent, level, pairLevel, pairStepName, toneLevel, trickyReads, type AppState,
 } from './store'
 import { Tally } from './ui'
 
@@ -13,7 +13,10 @@ export function Focus({ state }: { state: AppState }) {
   const tricky = trickyReads(state)
   const step = toneLevel(state)
   const onLadder = step < TONE_LEVELS.length
-  if (!onLadder && tricky.length === 0) return null
+  // Past the ladder: two-syllable words, eased in by tone (1.37), until they use all four.
+  const pair = pairLevel(state)
+  const onPairs = !onLadder && pair < PAIR_STEPS.length - 1
+  if (!onLadder && !onPairs && tricky.length === 0) return null
   const recent = ladderRecent(state)
   const right = recent.reduce((a, b) => a + b, 0)
   const need = Math.round(LADDER_PASS * LADDER_WINDOW)
@@ -32,6 +35,23 @@ export function Focus({ state }: { state: AppState }) {
           </p>
         </div>
       )}
+      {onPairs && (() => {
+        const recent = state.tones?.pairStep?.recent ?? []
+        const right = recent.reduce((a, b) => a + b, 0)
+        const added = PAIR_STEPS[pair + 1].find((t) => !PAIR_STEPS[pair].includes(t))!
+        return (
+          <div className="focus-item">
+            <p className="focus-title">
+              <b>Two-syllable tones: {pairStepName(pair)}</b>
+              <span className="num">Step {pair + 1} of {PAIR_STEPS.length}</span>
+            </p>
+            <Tally recent={recent} of={PAIR_WINDOW} />
+            <p className="focus-note num">
+              {recent.length ? `${right} of your last ${recent.length} words right. ` : ''}{Math.round(PAIR_PASS * PAIR_WINDOW)} of {PAIR_WINDOW} adds the {TONE_NAMES[added - 1]} tone.
+            </p>
+          </div>
+        )
+      })()}
       {tricky.length > 0 && (
         <div className="focus-item">
           <p className="focus-title"><b>Characters you mix up</b></p>

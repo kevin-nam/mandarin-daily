@@ -27,7 +27,13 @@ export interface AppState {
   /** Items missed in a quick recall: their speak card comes first in the next review. */
   flagged?: Record<string, true>
   /** Tone drill answers per syllable: how often each tone was played, and what you picked when wrong ('3>2'). */
-  tones?: { seen: Record<string, number>; missed: Record<string, number>; byVoice?: Record<string, [number, number]> }
+  tones?: {
+    seen: Record<string, number>; missed: Record<string, number>; byVoice?: Record<string, [number, number]>
+    /** Syllables of two-syllable words, counted apart from single ones (1.37): same shape, same decay. */
+    pairs?: { seen: Record<string, number>; missed: Record<string, number> }
+    /** Two-syllable step (PAIR_STEPS index) and the last words at it (1 both syllables right, 0 not). */
+    pairStep?: { level: number; recent: number[] }
+  }
   /** Dialogues you've finished: id → the day you last did it (YYYY-MM-DD). */
   dialogues?: Record<string, string>
   /** Tone ladder: the current level (TONE_LEVELS index) and the last answers at it (1 right, 0 wrong). */
@@ -50,6 +56,8 @@ export interface DayLog {
   drilled?: string[]
   /** The end-of-session reading check of today's new words (1.35): items asked, and missed on the first try. */
   readback?: { n: number; missed: number }
+  /** The two-tone warm-up before the tone drill (1.36): which pair ('2-3'), trials and right answers. */
+  tonePair?: { pair: string; n: number; right: number }
 }
 
 const KEY = 'mandarin-daily:v1'
@@ -484,6 +492,12 @@ export function logDay(s: AppState, patch: Partial<DayLog>) {
   d.minutes += patch.minutes ?? 0
   if (patch.listened) d.listened = (d.listened ?? 0) + patch.listened
   if (patch.recalled) d.recalled = (d.recalled ?? 0) + patch.recalled
+  if (patch.tonePair) {
+    const t = (d.tonePair ??= { pair: patch.tonePair.pair, n: 0, right: 0 })
+    t.pair = patch.tonePair.pair
+    t.n += patch.tonePair.n
+    t.right += patch.tonePair.right
+  }
   if (patch.readback) {
     const r = (d.readback ??= { n: 0, missed: 0 })
     r.n += patch.readback.n
@@ -522,8 +536,9 @@ export function recordDrilled(s: AppState, ids: string[]) {
 /** Old answers fade: past this many per tone, all counts are halved so recent sessions weigh most. */
 const TONE_WINDOW = 60
 
-export function recordTones(s: AppState, heard: number[], picked: number[]) {
-  const t = (s.tones ??= { seen: {}, missed: {} })
+type ToneCounts = { seen: Record<string, number>; missed: Record<string, number> }
+
+function countTones(t: ToneCounts, heard: number[], picked: number[]) {
   heard.forEach((h, i) => {
     t.seen[h] = (t.seen[h] ?? 0) + 1
     if (picked[i] !== h) t.missed[`${h}>${picked[i]}`] = (t.missed[`${h}>${picked[i]}`] ?? 0) + 1
@@ -534,15 +549,67 @@ export function recordTones(s: AppState, heard: number[], picked: number[]) {
   })
 }
 
+/** Single syllables (ladder and the drill's one-syllable items). Two-syllable words: recordPairTones. */
+export function recordTones(s: AppState, heard: number[], picked: number[]) {
+  countTones((s.tones ??= { seen: {}, missed: {} }), heard, picked)
+}
+
 /** Error rate per tone (index 1-4), starting from an even 25% guess until there are answers. */
-export function toneErrors(s: AppState) {
+export function toneErrors(s: AppState, which: 'single' | 'pair' = 'single') {
+  const t = which === 'pair' ? s.tones?.pairs : s.tones
   const err = [0, 0, 0, 0, 0]
   for (let h = 1; h <= 4; h++) {
     let miss = 0
-    for (let p = 1; p <= 4; p++) miss += s.tones?.missed[`${h}>${p}`] ?? 0
-    err[h] = (miss + 1) / ((s.tones?.seen[h] ?? 0) + 4)
+    for (let p = 1; p <= 4; p++) miss += t?.missed[`${h}>${p}`] ?? 0
+    err[h] = (miss + 1) / ((t?.seen[h] ?? 0) + 4)
   }
   return err
+}
+
+/**
+ * Two-syllable words, eased in by tone (1.37). The learner: "it becomes way harder when it is two
+ * syllables". Before, every combination came at once (93 words, 15 combinations) as soon as single
+ * tones passed the ladder, and how many came depended on single-tone accuracy only. Now they start
+ * with 1st and 4th (high level, falling: the most distinct, 41 words), add 3rd, then 2nd, the pair
+ * most mixed up (2nd heard as 3rd was the top single-tone mix-up in the 2026-12-13 backup). Buttons
+ * offer only the step's tones, as the ladder does. 15 of the last 20 words right (both syllables)
+ * moves you up.
+ */
+export const PAIR_STEPS = [[1, 4], [1, 3, 4], [1, 2, 3, 4]]
+export const PAIR_WINDOW = 20
+export const PAIR_PASS = 0.75
+
+export const pairLevel = (s: AppState) => Math.min(s.tones?.pairStep?.level ?? 0, PAIR_STEPS.length - 1)
+
+/** "1st and 4th", "1st, 3rd and 4th", "all four tones". */
+export function pairStepName(level: number) {
+  const tones = PAIR_STEPS[Math.min(level, PAIR_STEPS.length - 1)]
+  if (tones.length === 4) return 'all four tones'
+  const names = tones.map((t) => TONE_NAMES[t - 1])
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** The two-syllable step after one word, and whether it moved you up. */
+export function pairStepAfter(step: { level: number; recent: number[] } | undefined, ok: boolean) {
+  const l = step ?? { level: 0, recent: [] }
+  if (l.level >= PAIR_STEPS.length - 1) return { step: l, up: false }
+  const recent = [...l.recent, ok ? 1 : 0].slice(-PAIR_WINDOW)
+  const up = recent.length >= PAIR_WINDOW && recent.reduce((a, b) => a + b, 0) / PAIR_WINDOW >= PAIR_PASS
+  return { step: up ? { level: l.level + 1, recent: [] } : { level: l.level, recent }, up }
+}
+
+export function recordPairTones(s: AppState, heard: number[], picked: number[]) {
+  const t = (s.tones ??= { seen: {}, missed: {} })
+  countTones((t.pairs ??= { seen: {}, missed: {} }), heard, picked)
+  t.pairStep = pairStepAfter(t.pairStep, heard.every((h, i) => picked[i] === h)).step
+}
+
+/** Share of two-syllable syllables right lately, or undefined before 20 of them. */
+export function pairAccuracy(s: AppState) {
+  const p = s.tones?.pairs
+  const seen = Object.values(p?.seen ?? {}).reduce((a, b) => a + b, 0)
+  if (!p || seen < 20) return undefined
+  return 1 - Object.values(p.missed).reduce((a, b) => a + b, 0) / seen
 }
 
 /** The tone you miss most and what you most often hear it as, once there's enough to say. */
@@ -555,6 +622,26 @@ export function toneFocus(s: AppState): { tone: number; as: number } | undefined
   const as = [1, 2, 3, 4].filter((p) => p !== tone)
     .reduce((a, b) => ((s.tones!.missed[`${tone}>${b}`] ?? 0) > (s.tones!.missed[`${tone}>${a}`] ?? 0) ? b : a))
   return { tone, as }
+}
+
+/**
+ * The two tones you mix up most, for the warm-up before the tone drill (1.36): each pair scored by
+ * how often you hear one as the other, relative to how often each is played (missed a>b / seen a +
+ * missed b>a / seen b), from the same decayed counts as toneErrors. 2026-12-13 backup: 2nd/3rd 36%
+ * (mostly 2nd heard as 3rd), 1st/4th 29%. Undefined until there are answers enough, or when no pair
+ * is mixed up more than 15% of the time.
+ */
+export function confusedPair(s: AppState): [number, number] | undefined {
+  const t = s.tones
+  if (!t || Object.values(t.seen).reduce((a, b) => a + b, 0) < 40) return undefined
+  const rate = (a: number, b: number) => (t.missed[`${a}>${b}`] ?? 0) / Math.max(1, t.seen[a] ?? 0)
+  let best: [number, number] | undefined
+  let top = 0.15
+  for (let a = 1; a <= 4; a++) for (let b = a + 1; b <= 4; b++) {
+    const r = rate(a, b) + rate(b, a)
+    if (r > top) { top = r; best = [a, b] }
+  }
+  return best
 }
 
 /** How much of a dialogue you know: the share of its characters covered by words and phrases you've learned. */

@@ -778,6 +778,37 @@ details.char-parts:not([open]) { padding-bottom: 10px; }
 .burst-note .icon { animation: rewind 620ms var(--ease) both; }
 @keyframes rewind { from { transform: rotate(160deg); } }
 
+/* ---------- Mascot: Xiǎojī the chick (1.38) ---------- */
+.mascot { position: relative; flex: none; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mascot-body { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 92%; }
+.mascot-shadow { fill: rgb(0 0 0 / 0.1); }
+.mascot.idle .mascot-body { animation: mascot-bob 2.8s ease-in-out infinite; }
+.mascot.idle .mascot-eyes { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.6s infinite; }
+.mascot.happy .mascot-body { animation: mascot-hop 900ms var(--spring) 3 both; }
+.mascot.happy .mascot-wing.left { transform-box: fill-box; transform-origin: 100% 30%; animation: mascot-flap-l 300ms ease-in-out 6 alternate; }
+.mascot.happy .mascot-wing.right { transform-box: fill-box; transform-origin: 0% 30%; animation: mascot-flap-r 300ms ease-in-out 6 alternate; }
+.mascot-body.hop { animation: mascot-hop 620ms var(--spring) both !important; }
+.mascot-say {
+  position: absolute; bottom: 92%; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 12px;
+  background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.12); animation: mascot-say 1600ms var(--ease) both; pointer-events: none;
+}
+.mascot.happy .mascot-say { animation: mascot-say-stay 500ms 700ms var(--spring) both; font-size: 18px; }
+.mascot-say::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--surface); }
+@keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes mascot-hop { 0% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.08, 0.9); } 50% { transform: translateY(-16%) scale(0.95, 1.06); } 80% { transform: translateY(0) scale(1.05, 0.95); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes mascot-flap-l { to { transform: rotate(-28deg); } }
+@keyframes mascot-flap-r { to { transform: rotate(28deg); } }
+@keyframes mascot-say { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); } 15%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
+@keyframes mascot-say-stay { from { opacity: 0; transform: translate(-50%, 6px) scale(0.6); } }
+.today-head { display: flex; align-items: flex-start; gap: 12px; }
+.today-head > div { flex: 1; min-width: 0; }
+.today-head .mascot { margin-top: 4px; }
+.done-mark .mascot { cursor: default; }
+.done-mark:has(.mascot) { margin-top: 26px; }
+.done-mark:has(.mascot)::after { width: 128px; height: 128px; border-radius: 50%; }
+
 /* Motion off when asked; the countdown still drains (it's information), and feedback only fades. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

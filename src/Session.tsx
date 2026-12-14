@@ -7,11 +7,12 @@ import {
 import { epoch, lineKey, play, sleep, stop, wordKey } from './audio'
 import {
   SIBLING_GAP_HOURS, byRisk, carriedOver, dueKeys, grade, introduce, introducedToday, logDay, markKnown, missedToday, recordDrilled, today, weakestItems, newQuota, nextNewItems, parseKey, pickDialogue, recordDialogue, Rating,
-  LADDER_PASS, LADDER_WINDOW, TONE_LEVELS, TONE_NAMES, ladderName, ladderRecent, ladderStep, readLapses, recordLadder, recordTones, recordVoiceAnswers, recordVoiceTones, speakStage, toneAccuracy, toneVoicesInUse, toneLevel, streak, toneErrors, toneFocus, trickyReads, untaughtIn, type AppState,
+  LADDER_PASS, LADDER_WINDOW, TONE_LEVELS, confusedPair, PAIR_PASS, PAIR_STEPS, PAIR_WINDOW, pairAccuracy, pairLevel, pairStepAfter, pairStepName, recordPairTones, TONE_NAMES, ladderName, ladderRecent, ladderStep, readLapses, recordLadder, recordTones, recordVoiceAnswers, recordVoiceTones, speakStage, toneAccuracy, toneVoicesInUse, toneLevel, streak, toneErrors, toneFocus, trickyReads, untaughtIn, type AppState,
 } from './store'
 import { CharParts } from './CharParts'
 import { LookAlikes } from './LookAlikes'
 import { SameChar } from './SameChar'
+import { Mascot } from './Mascot'
 import { lookalikes } from './lookalike'
 import { LISTEN_MINUTES, listeningToday } from './listening'
 import { Icon } from './icons'
@@ -59,6 +60,7 @@ function sessionPlan(mode: SessionMode, behind: number) {
     drillMinutes: catchUp ? 3 : 6,
     toneMinutes: catchUp ? 2 : 4,
     toneItems: catchUp ? 8 : 15,
+    pairTrials: catchUp ? 4 : 8,
   }
 }
 
@@ -153,15 +155,15 @@ export default function Session({ state, commit, onExit, mode = 'full' }: { stat
       {step === 'dialogue' && <DialogueStep state={state} commit={commit} onDone={next} />}
       {step === 'tones' && (toneLevel(state) < TONE_LEVELS.length
         ? <ToneLadder state={state} commit={commit} minutes={plan.toneMinutes} onDone={next} />
-        : <Tones state={state} commit={commit} items={plan.toneItems} onDone={next} />)}
+        : <PairThenTones state={state} commit={commit} items={plan.toneItems} pairTrials={plan.pairTrials} onDone={next} />)}
       {step === 'readback' && <ReadBack state={state} commit={commit} learnedNow={learnedNow} onDone={next} />}
       {step === 'listen' && <Listening commit={commit} onDone={next} />}
       {step === 'done' && (
         <>
           <div className="stage done">
-            <div className="done-mark" aria-hidden="true">
-              <div className="done-seal hz" lang="zh-CN">好</div>
-              <span className="splash">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36 + 8}deg`, '--d': `${54 + (i % 3) * 12}px` } as CSSProperties} />)}</span>
+            <div className="done-mark">
+              <Mascot mood="happy" size={124} say="好！" />
+              <span className="splash" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36 + 8}deg`, '--d': `${54 + (i % 3) * 12}px` } as CSSProperties} />)}</span>
             </div>
             <h2>Done for today</h2>
             <p className="done-stats num">
@@ -999,7 +1001,10 @@ function DialogueStep({ state, commit, onDone }: { state: AppState; commit: Comm
 /* ---------------- Tone drill (single syllables, then two-syllable words; several voices) ---------------- */
 
 const randomVoice = (voices: number[]) => voices[Math.floor(Math.random() * voices.length)]
-/** Two-syllable items per drill of 15, by how well single tones are going: a smaller first step. */
+/**
+ * Two-syllable items per drill of 15: a smaller first step. From single-tone accuracy and, since
+ * 1.37, two-syllable accuracy too (3 until there are 20 two-syllable answers): whichever is lower.
+ */
 const pairCount = (accuracy: number) => (accuracy < 0.6 ? 3 : accuracy < 0.75 ? 6 : 9)
 
 /**
@@ -1017,22 +1022,124 @@ function weightedPick(items: Word[], n: number, err: number[]) {
   return out
 }
 
+/** Past the ladder: a short warm-up on the pair you mix up most, then the four-tone drill. */
+function PairThenTones({ state, commit, items, pairTrials, onDone }: { state: AppState; commit: Commit; items: number; pairTrials: number; onDone: () => void }) {
+  const [pair] = useState(() => confusedPair(state))
+  const [warm, setWarm] = useState(!!pair)
+  return warm && pair
+    ? <TonePair state={state} commit={commit} pair={pair} trials={pairTrials} onDone={() => setWarm(false)} />
+    : <Tones state={state} commit={commit} items={items} onDone={onDone} />
+}
+
+/**
+ * Two tones only, the pair you mix up most (store.confusedPair), before the four-way drill (1.36).
+ * After six weeks the four-way drill was at ~60% per syllable and 2nd heard as 3rd was the top mix-up:
+ * two-way contrasts are what lifted the ladder's steps, and a few a day keep that pair in practice.
+ * A right answer moves on by itself; a miss plays what you heard beside the tone you picked. Kept out
+ * of the four-way stats (two choices are easier than four, so they'd flatter them); each day's tally
+ * is in history (`tonePair`).
+ */
+function TonePair({ state, commit, pair, trials: count, onDone }: { state: AppState; commit: Commit; pair: [number, number]; trials: number; onDone: () => void }) {
+  const [trials] = useState(() => {
+    // Half of each tone, in random order, so neither can be guessed from the run so far.
+    const half = Math.ceil(count / 2)
+    const voices = toneVoicesInUse(state)
+    return shuffle([...toneTrials([pair[0]], half, voices), ...toneTrials([pair[1]], count - half, voices)])
+  })
+  const [i, setI] = useState(0)
+  const [pick, setPick] = useState<number>()
+  const [contrast, setContrast] = useState<Word>()
+  const [right, setRight] = useState(0)
+  const fire = useBurst()
+  const advance = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(advance.current), [])
+  const { w, voice } = trials[i]
+  const heard = w.tones![0]
+  const name = `${TONE_NAMES[pair[0] - 1]} vs ${TONE_NAMES[pair[1] - 1]}`
+
+  const next = () => {
+    clearTimeout(advance.current)
+    stop()
+    setPick(undefined)
+    setContrast(undefined)
+    if (i + 1 >= trials.length) onDone()
+    else setI(i + 1)
+  }
+
+  const choose = (t: number) => {
+    if (pick !== undefined) return
+    setPick(t)
+    const ok = t === heard
+    commit((s) => logDay(s, { tonePair: { pair: pair.join('-'), n: 1, right: ok ? 1 : 0 } }))
+    if (ok) {
+      setRight((r) => r + 1)
+      fire('good')
+      advance.current = setTimeout(next, 750)
+    } else {
+      const c = contrastItem(w, t)
+      setContrast(c)
+      playContrast(w, c, voice)
+    }
+  }
+
+  return (
+    <>
+    <div className="stage">
+      <StepHeader
+        title="Tones"
+        hint={`Warm-up: ${name}, the pair you mix up most. Which one do you hear?`}
+        right={<span className="num">{i + 1} of {trials.length} · <span key={right} className="tick">{right}</span> right</span>}
+      />
+      <div className="center-col tone-stage">
+        {pick === undefined ? (
+          <PlayButton key={i} k={voiceKey(w.id, voice)} text={w.hanzi} size="hero" autoPlay />
+        ) : (
+          <div className="tone-answer">
+            <div className="hz" lang="zh-CN">{w.hanzi}</div>
+            <Pinyin text={w.pinyin} />
+            <div className="en">{w.en}</div>
+          </div>
+        )}
+      </div>
+      <div className="tones two">
+        {pair.map((t) => {
+          const cls = pick === undefined ? '' : t === heard ? 'right' : t === pick ? 'wrong' : 'dim'
+          return (
+            <button key={t} className={`tone ${cls}`} onClick={() => choose(t)} aria-label={`${TONE_NAMES[t - 1]} tone`}>
+              <ToneContour tone={t} />
+              <span>{TONE_NAMES[t - 1]}</span>
+            </button>
+          )
+        })}
+      </div>
+      {contrast && pick !== undefined && <ToneContrast w={w} heard={heard} pick={pick} contrast={contrast} voice={voice} />}
+    </div>
+    {contrast && pick !== undefined && <div className="dock"><button className="btn primary wide" onClick={next}>Next</button></div>}
+    </>
+  )
+}
+
 function Tones({ state, commit, items: count, onDone }: { state: AppState; commit: Commit; items: number; onDone: () => void }) {
   // Each round in a random voice: hearing many speakers makes tone perception carry over.
   const [items] = useState(() => {
     const err = toneErrors(state)
     const voices = toneVoicesInUse(state)
-    const pairs = Math.round((pairCount(toneAccuracy(state)) * count) / 15)
+    const pairs = Math.round((Math.min(pairCount(toneAccuracy(state)), pairCount(pairAccuracy(state) ?? 0)) * count) / 15)
+    // Two-syllable words only from the tones of your step (PAIR_STEPS), weighted by two-syllable misses.
+    const step = PAIR_STEPS[pairLevel(state)]
+    const pairPool = PAIR_ITEMS.filter((w) => w.tones!.every((t) => step.includes(t)))
     // Words you've studied first, so a tone is tied to a meaning you know (买 buy / 卖 sell).
     const studied = new Set(state.introduced)
     const pool = (items: Word[], n: number) => {
       const known = items.filter((w) => studied.has(w.id))
       return known.length >= n * 2 ? known : items
     }
-    return [...weightedPick(pool(TONE_ITEMS, count - pairs), count - pairs, err), ...weightedPick(pool(PAIR_ITEMS, pairs), pairs, err)]
+    return [...weightedPick(pool(TONE_ITEMS, count - pairs), count - pairs, err), ...weightedPick(pool(pairPool, pairs), pairs, toneErrors(state, 'pair'))]
       .map((w) => ({ w, voice: randomVoice(voices) }))
   })
   const [voiceAdded, setVoiceAdded] = useState(false)
+  // Moved up a two-syllable step during this drill: the new step's name.
+  const [pairUp, setPairUp] = useState<string>()
   // A missed single syllable: hear it beside the tone you picked, as in the ladder.
   const [contrast, setContrast] = useState<{ c: Word; pick: number }>()
   const [focus] = useState(() => toneFocus(state))
@@ -1044,6 +1151,11 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
   const { w, voice } = items[i]
   const tones = w.tones!
   const done = tones.every((_, k) => picks[k] !== undefined)
+  const isPair = tones.length > 1
+  // A two-syllable word offers only the tones of the step it was drawn at, as the ladder does.
+  const [itemStep] = useState(() => pairLevel(state))
+  const choices = isPair ? PAIR_STEPS[itemStep] : [1, 2, 3, 4]
+  const firstPair = isPair && items.findIndex((x) => x.w.tones!.length > 1) === i
 
   const choose = (syllable: number, t: number) => {
     if (done) return
@@ -1055,8 +1167,13 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
     const results = tones.map((x, k) => (p[k] === x ? 1 : 0))
     const probe = { toneVoices: state.toneVoices && { ...state.toneVoices, recent: [...state.toneVoices.recent] } } as AppState
     if (recordVoiceAnswers(probe, voice, results)) setVoiceAdded(true)
+    if (isPair) {
+      const { up, step } = pairStepAfter(state.tones?.pairStep, results.every(Boolean))
+      if (up) setPairUp(pairStepName(step.level))
+    }
     commit((s) => {
-      recordTones(s, tones, p as number[])
+      if (isPair) recordPairTones(s, tones, p as number[])
+      else recordTones(s, tones, p as number[])
       recordVoiceTones(s, voice, tones, p as number[])
       recordVoiceAnswers(s, voice, results)
     })
@@ -1088,6 +1205,8 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
         right={<span className="num">{i + 1} of {items.length} · <span key={score} className="tick">{score}</span> right</span>}
       />
       {voiceAdded && <p className="tone-focus">Good ear: a new voice joins the tone drill next time.</p>}
+      {pairUp && <p className="tone-focus">Step up: two-syllable words now use <b>{pairUp === 'all four tones' ? pairUp : `the ${pairUp} tones`}</b> from tomorrow.</p>}
+      {firstPair && !done && !pairUp && <PairStepNote state={state} />}
       {focus && i === 0 && (
         <p className="tone-focus">
           More of the <b>{TONE_NAMES[focus.tone - 1]} tone</b> today: it’s the one you miss most, usually hearing it as the {TONE_NAMES[focus.as - 1]}.
@@ -1106,26 +1225,50 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
         {done && <PlayButton k={voiceKey(w.id, voice)} text={w.hanzi} label="Hear it again" />}
       </div>
       {contrast && done && <ToneContrast w={w} heard={tones[0]} pick={contrast.pick} contrast={contrast.c} voice={voice} />}
-      {tones.map((tone, k) => (
-        <div key={`${i}-${k}`} className="tone-group">
-          {tones.length > 1 && <p className="tone-group-label">{k === 0 ? 'First syllable' : 'Second syllable'}</p>}
-          <div className={`tones ${tones.length > 1 ? 'compact' : ''}`}>
-            {TONE_NAMES.map((name, idx) => {
-              const t = idx + 1
-              const cls = !done ? (picks[k] === t ? 'picked' : '') : t === tone ? 'right' : t === picks[k] ? 'wrong' : 'dim'
-              return (
-                <button key={t} className={`tone ${cls}`} onClick={() => choose(k, t)} aria-label={`${name} tone`} aria-pressed={picks[k] === t}>
-                  <ToneContour tone={t} />
-                  <span>{name}</span>
-                </button>
-              )
-            })}
+      {tones.map((tone, k) => {
+        // A 3rd tone before another syllable stays low (half third): drawn and labelled that way.
+        const lowThird = isPair && k === 0 && choices.includes(3)
+        return (
+          <div key={`${i}-${k}`} className="tone-group">
+            {isPair && (
+              <p className="tone-group-label">
+                {k === 0 ? 'First syllable' : 'Second syllable'}
+                {lowThird && ' · a 3rd tone here stays low, no rise'}
+              </p>
+            )}
+            <div className={`tones ${isPair ? 'compact' : ''}`} style={isPair ? { gridTemplateColumns: `repeat(${choices.length}, 1fr)` } : undefined}>
+              {choices.map((t) => {
+                const name = TONE_NAMES[t - 1]
+                const low = lowThird && t === 3
+                const cls = !done ? (picks[k] === t ? 'picked' : '') : t === tone ? 'right' : t === picks[k] ? 'wrong' : 'dim'
+                return (
+                  <button key={t} className={`tone ${cls}`} onClick={() => choose(k, t)} aria-label={low ? '3rd tone, low' : `${name} tone`} aria-pressed={picks[k] === t}>
+                    <ToneContour tone={t} low={low} />
+                    <span>{low ? '3rd (low)' : name}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
     {done && <div className="dock"><button className="btn primary wide" onClick={next}>{i + 1 < items.length ? 'Next' : 'Finish tones'}</button></div>}
     </>
+  )
+}
+
+/** Where two-syllable words are: shown on the first one of a drill until the last step. */
+function PairStepNote({ state }: { state: AppState }) {
+  const level = pairLevel(state)
+  if (level >= PAIR_STEPS.length - 1) return null
+  const recent = state.tones?.pairStep?.recent ?? []
+  const right = recent.reduce((a, b) => a + b, 0)
+  return (
+    <p className="tone-focus">
+      Two-syllable words, step {level + 1} of {PAIR_STEPS.length}: <b>{pairStepName(level)}</b> only.
+      {' '}{recent.length > 0 && `${right} of your last ${recent.length} right; `}{Math.round(PAIR_PASS * PAIR_WINDOW)} of {PAIR_WINDOW} right adds the {TONE_NAMES[PAIR_STEPS[level + 1].find((t) => !PAIR_STEPS[level].includes(t))! - 1]}.
+    </p>
   )
 }
 
@@ -1136,7 +1279,10 @@ const toneless = (py: string) => py.normalize('NFD').replace(/[\u0300-\u036f]/g,
 
 /** Trials for a level: single syllables with those tones, the tones taking turns at random, each in a random voice. */
 function ladderTrials(level: number, n: number, voices: number[]) {
-  const tones = TONE_LEVELS[level]
+  return toneTrials(TONE_LEVELS[level], n, voices)
+}
+
+function toneTrials(tones: number[], n: number, voices: number[]) {
   const by = tones.map((t) => TONE_ITEMS.filter((w) => w.tones![0] === t))
   return Array.from({ length: n }, () => {
     const pool = by[Math.floor(Math.random() * by.length)]

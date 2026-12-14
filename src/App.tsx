@@ -8,6 +8,7 @@ import { UpdateNotice, UpdateRows } from './UpdateUI'
 import { useUpdates, type Updates } from './updates'
 import { PHRASES, WORDS } from './data'
 import { hasRecordedAudio, initAudio, setSpeed } from './audio'
+import { Mascot } from './Mascot'
 import { Icon } from './icons'
 import { LISTEN_MINUTES, listeningToday } from './listening'
 import { applyTheme, type Theme } from './theme'
@@ -162,9 +163,14 @@ export default function App() {
       </div>
 
       <section className="today" aria-labelledby="today-title">
-        <p className="date">{dateLabel()}</p>
-        <h1 id="today-title">{headline}</h1>
-        <p className="today-sub">{sub}</p>
+        <div className="today-head">
+          <div>
+            <p className="date">{dateLabel()}</p>
+            <h1 id="today-title">{headline}</h1>
+            <p className="today-sub">{sub}</p>
+          </div>
+          <Mascot mood={doneToday ? 'happy' : 'idle'} size={76} />
+        </div>
         {quota.paused && !doneToday && (
           <p className="today-note">
             {newLeft === 0 ? 'New words are paused until reviews catch up.' : 'Fewer new words today while reviews catch up.'}

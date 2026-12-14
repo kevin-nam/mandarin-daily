@@ -66,6 +66,9 @@ const PY_SYLLABLE = new RegExp(`(?:zh|ch|sh|[bpmfdtnlgkhjqxzcsryw])?[${PY_V}]+(?
  * teaches (预 yù 订 dìng in 我有预订) and nothing over the ones it does: 1.31 put the pinyin over the
  * whole word, so 不好意思 and 买单 came out fully annotated though 不 好 买 are taught. A word whose
  * pinyin doesn't split into one syllable per character (erhua: 面条儿) keeps its pinyin whole.
+ * A phrase with no taught character at all (往左拐, 往右拐) gets no pinyin (1.35.1): with all of it
+ * annotated there was nothing left to read, and wǎng zuǒ guǎi read the answer out (the learner: "I see
+ * the answer"). Its characters are taught in its own lesson, and the answer shows the pinyin.
  */
 export function phraseReading(w: Word, known: Set<string> = TAUGHT_CHARS): { zh: string; py?: string }[] {
   if (w.kind !== 'phrase' || !w.gloss) return [{ zh: w.hanzi }]
@@ -87,6 +90,8 @@ export function phraseReading(w: Word, known: Set<string> = TAUGHT_CHARS): { zh:
     rest = rest.slice(at + zh.length)
   }
   if (rest) out.push({ zh: rest })
+  const han = (zh: string) => /\p{Script=Han}/u.test(zh)
+  if (!out.some((x) => !x.py && han(x.zh))) return [{ zh: w.hanzi }]
   return out
 }
 

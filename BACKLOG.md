@@ -78,6 +78,6 @@ Practise hands-free while playing something that doesn't need full attention. Ho
 Data: 214 words + all 58 phrases, 2,241 logged reviews. Since Nov 29, misses are mostly on newer items: read Again 12% on the first 150 items vs 37% on newer ones, listen 7% vs 21%. Built in 1.35: Read again, Same character in, fitted scheduler.
 
 - **Check Read again** with a backup around 2026-12-28: compare first read reviews of words learned after 1.35 with the ~50% missed before, and with each day's `readback` misses.
-- **Tones at ~60% per syllable** after 6 weeks (the day-20 note said revisit production practice under 70% by Dec 4); 2→3 is still the top mix-up; voice 2 is 46% right vs 64% for the clearest voice.
+- **Tones at ~60% per syllable** after 6 weeks (1.36 added the most-mixed-pair warm-up, 1.37 eased in two-syllable words and the low 3rd tone; check single vs two-syllable accuracy in the next backup; still open: keep the harder voice in rotation, and shadowing with the pitch contour) (the day-20 note said revisit production practice under 70% by Dec 4); 2→3 is still the top mix-up; voice 2 is 46% right vs 64% for the clearest voice.
 - **Phrases are done** (58 of 58): the 2 daily slots are free. Candidates: short sentences around the grammar words read cards keep missing (都 也 们 呢 很 请), or a second phrase set.
 - **After HSK 1** (80 words left, ~2026-12-30 at 5/day): HSK 2 words built the same way (sentences only from known words).
