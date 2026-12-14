@@ -180,7 +180,7 @@ function BankRow({ e, state, known, open, onToggle }: {
             {SKILLS.map((s, i) => {
               if (!applies(s.kind, w)) return null
               const c = state.cards[cardKey(w.id, s.kind)]
-              const r = recallChance(c)
+              const r = recallChance(c, undefined, cardKey(w.id, s.kind))
               return (
                 <div key={s.kind} className="skill-stat">
                   <dt><span className={`mark hz ${locked(state, s.kind, w) ? 'locked' : `lv${levels[i]}`}`} aria-hidden="true">{s.mark}</span>{s.label}</dt>

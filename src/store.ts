@@ -48,25 +48,42 @@ export interface DayLog {
   finishedAt?: string; recalled?: number
   /** Items the Speak drill covered today, so another round (Extra practice) picks different ones. */
   drilled?: string[]
+  /** The end-of-session reading check of today's new words (1.35): items asked, and missed on the first try. */
+  readback?: { n: number; missed: number }
 }
 
 const KEY = 'mandarin-daily:v1'
+/**
+ * FSRS parameters fitted to this learner, one set per card kind (1.35). Fitted with
+ * `scripts/fit-fsrs.py` from the 2026-12-13 backup: 502 cards whose whole history is in the review
+ * log (~1,300 reviews, 808 predictions). Against the defaults, on reviews held out by time, prediction
+ * error fell for every kind (log loss: listen 0.381 → 0.368, speak 0.342 → 0.324, read 0.580 → 0.578,
+ * sentence 0.289 → 0.273; calibration error read 0.091 → 0.057). What changed most is the first
+ * interval: a new character read Good was remembered 3 days later only 83% of the time, so read cards
+ * now start at ~1 day; spoken words rated Good were remembered 92 of 93 times 3–9 days later. First
+ * stabilities are capped at 10 days, past the longest gap the data has seen (the fit wanted 26 for
+ * speaking). They replace 1.17's hand-set 85% target for listening, which stood in for this fit:
+ * listening now aims for 90% like reading (newer words' listen cards were missed 21% of the time).
+ * Speaking single words keeps 85%, now as a time choice (later speak reviews are missed ~9%; 90% there
+ * would add ~2 reviews a day). Refit with a newer backup as the log grows.
+ */
+const FITTED_W: Record<CardKind, number[]> = {
+  listen: [0.1174, 1.7244, 10, 10, 6.4122, 0.8213, 3.0237, 0.001, 1.8937, 0.1696, 0.8178, 1.5006, 0.0697, 0.3019, 1.688, 0.6103, 1.8729, 0, 0, 0, 0.1661],
+  speak: [2.9444, 10, 10, 10, 6.4146, 0.8448, 3.0328, 0.001, 1.8417, 0.1632, 0.7683, 1.4764, 0.0741, 0.2638, 1.6368, 0.6072, 1.8729, 0, 0, 0, 0.1558],
+  read: [0.0557, 0.3477, 1.241, 3.6689, 6.4126, 0.8284, 3.0155, 0.0319, 1.9143, 0.1927, 0.8402, 1.4697, 0.0742, 0.2481, 1.6434, 0.5896, 1.8729, 0, 0, 0, 0.1695],
+  sentence: [1.2277, 7.4882, 10, 10, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542],
+}
 // No same-day learning steps: the session itself (Speak drill, Again re-queue) covers same-day practice,
 // so every grade schedules whole days. With steps on, graded cards came due again minutes later.
-const scheduler = fsrs({ enable_fuzz: true, request_retention: 0.9, enable_short_term: false })
-/**
- * Listening is the learner's strong skill: no listen card was missed in the first 8 days, against the
- * ~10% the default model expects, so it underestimates them. A lower target there (85%) spaces listen
- * cards ~1.6× further apart, about a third fewer reviews, for time on reading.
- */
-const listenScheduler = fsrs({ enable_fuzz: true, request_retention: 0.85, enable_short_term: false })
-/**
- * Speaking single words: missed 2.5% of the time by day 15 (5 in 175) against the ~10% a 90% target
- * expects, so the default model underestimates it, like listening. Phrases stay at 90% (missed 12%).
- */
-const speakWordScheduler = fsrs({ enable_fuzz: true, request_retention: 0.85, enable_short_term: false })
-const schedulerFor = (key: string) =>
-  key.endsWith(':listen') ? listenScheduler : key.endsWith(':speak') && key.startsWith('w') ? speakWordScheduler : scheduler
+const schedulerWith = (w: number[], retention: number) => fsrs({ w, enable_fuzz: true, request_retention: retention, enable_short_term: false })
+const schedulers = Object.fromEntries(
+  Object.entries(FITTED_W).map(([kind, w]) => [kind, schedulerWith(w, 0.9)]),
+) as Record<CardKind, ReturnType<typeof fsrs>>
+const speakWordScheduler = schedulerWith(FITTED_W.speak, 0.85)
+const schedulerFor = (key: string) => {
+  const kind = key.split(':')[1] as CardKind
+  return kind === 'speak' && key.startsWith('w') ? speakWordScheduler : schedulers[kind] ?? schedulers.speak
+}
 
 /**
  * Difficulty ceiling. Repeated misses push FSRS difficulty to its 10 maximum, where a correct answer
@@ -276,7 +293,7 @@ function reviewedSince(s: AppState, since: Date) {
 const NEW_ORDER: CardKind[] = ['read', 'sentence', 'speak', 'listen']
 function siblingRank(s: AppState, key: string, now: Date) {
   const { wordId, kind } = parseKey(key)
-  const r = recallChance(s.cards[key], now)
+  const r = recallChance(s.cards[key], now, key)
   // A new word missed in the quick recall still reads first (its first read review is the one most
   // often missed); its flagged speak card goes the next day, still first in the queue.
   if (r === null && kind === 'read') return -20
@@ -412,7 +429,7 @@ export function speakStage(s: AppState, wordId: string): Stage {
 
 /** Lowest chance of recall first: never-reviewed cards, then the ones you're most likely to have forgotten. */
 export function byRisk(s: AppState, keys: string[], now = new Date()) {
-  const risk = (k: string) => recallChance(s.cards[k], now) ?? 0
+  const risk = (k: string) => recallChance(s.cards[k], now, k) ?? 0
   return [...keys].sort((a, b) => risk(a) - risk(b))
 }
 
@@ -467,6 +484,11 @@ export function logDay(s: AppState, patch: Partial<DayLog>) {
   d.minutes += patch.minutes ?? 0
   if (patch.listened) d.listened = (d.listened ?? 0) + patch.listened
   if (patch.recalled) d.recalled = (d.recalled ?? 0) + patch.recalled
+  if (patch.readback) {
+    const r = (d.readback ??= { n: 0, missed: 0 })
+    r.n += patch.readback.n
+    r.missed += patch.readback.missed
+  }
   if (patch.finishedAt && !d.finishedAt) d.finishedAt = patch.finishedAt // the first finish; extra practice doesn't move it
 }
 
@@ -741,9 +763,9 @@ export function speedSuggestion(s: AppState, now = new Date()) {
 }
 
 /** Estimated chance you'd recall it right now, 0–1 (null if never reviewed). */
-export function recallChance(c: Card | undefined, now = new Date()) {
+export function recallChance(c: Card | undefined, now = new Date(), key = ':speak') {
   if (!c || c.reps === 0) return null
-  return scheduler.get_retrievability(asSeenAt(c, now), now, false)
+  return schedulerFor(key).get_retrievability(asSeenAt(c, now), now, false)
 }
 
 /** Resolves true once the backup was handed off (share sheet completed or download started), false if cancelled. */

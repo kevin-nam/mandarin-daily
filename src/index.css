@@ -571,6 +571,9 @@ details.char-parts:not([open]) { padding-bottom: 10px; }
 .lookalikes li:first-child { border-top: 0; }
 .lk-char { font-size: 36px; line-height: 1.1; min-width: 1.2em; text-align: center; }
 .lookalikes li.this .lk-char { text-decoration: underline 2px var(--seal); text-underline-offset: 6px; }
+.samechar .lk-char { white-space: nowrap; }
+.samechar .lk-char b { font-weight: inherit; text-decoration: underline 2px var(--seal); text-underline-offset: 6px; }
+.samechar .lk-char .other { color: var(--muted); }
 .lk-text { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
 .lk-text small { font-size: 13px; color: var(--muted); text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) { .tone-contrast { animation: none; } }

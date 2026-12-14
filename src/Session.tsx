@@ -11,6 +11,7 @@ import {
 } from './store'
 import { CharParts } from './CharParts'
 import { LookAlikes } from './LookAlikes'
+import { SameChar } from './SameChar'
 import { lookalikes } from './lookalike'
 import { LISTEN_MINUTES, listeningToday } from './listening'
 import { Icon } from './icons'
@@ -20,7 +21,7 @@ import { PauseContext, usePause, usePauseClock } from './pause'
 import { Burst, Countdown, PauseScreen, PlayButton, SpeakPrompt, SpokenAnswer, StepHeader, Tally, ReadPrompt, WordByWord, WordFace, shuffle } from './ui'
 
 type Commit = (fn: (s: AppState) => void) => void
-type StepId = 'reviews' | 'new' | 'drill' | 'dialogue' | 'tones' | 'listen' | 'done'
+type StepId = 'reviews' | 'new' | 'drill' | 'dialogue' | 'tones' | 'readback' | 'listen' | 'done'
 
 const ALL_STEPS: { id: StepId; label: string; minutes: number }[] = [
   { id: 'reviews', label: 'Review', minutes: 18 },
@@ -29,6 +30,8 @@ const ALL_STEPS: { id: StepId; label: string; minutes: number }[] = [
   // Tones before the dialogue: the weakest skill goes before the step a short session can do without.
   { id: 'tones', label: 'Tones', minutes: 4 },
   { id: 'dialogue', label: 'Dialogue', minutes: 4 },
+  // Today's new characters once more, ~10 minutes after the lesson (1.35).
+  { id: 'readback', label: 'Read again', minutes: 1 },
   { id: 'listen', label: 'Listening (optional)', minutes: LISTEN_MINUTES },
 ]
 
@@ -151,6 +154,7 @@ export default function Session({ state, commit, onExit, mode = 'full' }: { stat
       {step === 'tones' && (toneLevel(state) < TONE_LEVELS.length
         ? <ToneLadder state={state} commit={commit} minutes={plan.toneMinutes} onDone={next} />
         : <Tones state={state} commit={commit} items={plan.toneItems} onDone={next} />)}
+      {step === 'readback' && <ReadBack state={state} commit={commit} learnedNow={learnedNow} onDone={next} />}
       {step === 'listen' && <Listening commit={commit} onDone={next} />}
       {step === 'done' && (
         <>
@@ -335,7 +339,7 @@ function Reviews({ state, commit, minutes, catchUp, clearing, onDone, onGraded, 
           // The breakdown opens where the sentence is what was tested; elsewhere it's one tap away.
           structure={kind === 'listen' || kind === 'sentence' || (kind === 'speak' && !t.word) ? 'toggle' : 'closed'}
           // A read card's own help goes right under the character, above the sentence.
-          aids={kind === 'read' ? <><LookAlikes w={w} state={state} /><CharParts hanzi={w.hanzi} known={known} /></> : undefined}
+          aids={kind === 'read' ? <><LookAlikes w={w} state={state} /><SameChar w={w} state={state} /><CharParts hanzi={w.hanzi} known={known} /></> : undefined}
         />
       )}
       {revealed && kind === 'sentence' && <CharParts hanzi={w.hanzi} known={known} />}
@@ -476,7 +480,7 @@ function NewWords({ state, commit, onDone }: { state: AppState; commit: Commit; 
         fresh={untaughtIn(state, w)}
         structure={phase === 'teach' ? 'open' : 'closed'}
         // Reading is the weak skill: how the characters are built comes right after the word.
-        aids={phase === 'teach' ? <CharParts hanzi={w.hanzi} known={knownChars(state.introduced)} /> : undefined}
+        aids={phase === 'teach' ? <><CharParts hanzi={w.hanzi} known={knownChars(state.introduced)} /><SameChar w={w} state={state} /></> : undefined}
       />
     </div>
     {phase === 'check' ? (
@@ -672,6 +676,7 @@ function Drill({ state, commit, minutes, learnedNow, missedReads: missedReadsNow
             <div className="prompt-en">{item.w.en}</div>
             <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
             <LookAlikes w={item.w} state={state} />
+            <SameChar w={item.w} state={state} />
             <CharParts hanzi={item.w.hanzi} known={known} />
           </div>
         ) : (
@@ -707,6 +712,96 @@ function Pips({ hits, of }: { hits: number; of: number }) {
     <span className="pips" role="img" aria-label={`${hits} of ${of} recalls`}>
       {Array.from({ length: of }, (_, i) => <i key={i} className={i < hits ? 'on' : ''} />)}
     </span>
+  )
+}
+
+/* ---------------- Read again: today's new characters, after a gap ---------------- */
+
+/**
+ * Today's new words read once more at the end of the session (character → meaning), after the tones
+ * and the dialogue have put ~10 minutes between them and the lesson. A new word's first read review
+ * the next day was missed about half the time in the 2026-12-13 backup (21 of 39, then 12 of 25),
+ * even with 1.29's reads in the Speak drill, which come within minutes of the lesson. Recalling after
+ * a gap is what makes a memory last. Ungraded, like the drill: the schedule is untouched. A miss
+ * comes back once at the end. First tries are logged per day (`readback`), to check it against the
+ * next day's first read reviews.
+ */
+function ReadBack({ state, commit, learnedNow, onDone }: { state: AppState; commit: Commit; learnedNow: string[]; onDone: () => void }) {
+  const [queue, setQueue] = useState<{ w: Word; again: boolean }[]>(() =>
+    (learnedNow.length ? learnedNow : introducedToday(state))
+      .map((id) => WORD_BY_ID.get(id))
+      .filter((w): w is Word => !!w && w.kind === 'word')
+      .map((w) => ({ w, again: false })),
+  )
+  // The answer shows when the countdown runs out (or Show answer sets it to 0).
+  const [countdown, setCountdown] = useState(READ_SECONDS)
+  const shown = countdown <= 0
+  const [turn, setTurn] = useState(0)
+  const clock = usePause()
+  const fire = useBurst()
+  const known = useMemo(() => knownChars(state.introduced), [state.introduced])
+
+  useEffect(() => {
+    if (queue.length === 0) onDone()
+  }, [queue.length, onDone])
+
+  useEffect(() => {
+    if (shown || queue.length === 0 || clock.paused) return
+    const t = setInterval(() => setCountdown((c) => c - 1), 1000)
+    return () => clearInterval(t)
+  }, [shown, queue, clock.paused])
+
+  const item = queue[0]
+  useEffect(() => {
+    if (shown && item) play(wordKey(item.w.id), item.w.hanzi)
+  }, [shown, item])
+
+  if (!item) return null
+
+  const mark = (ok: boolean) => {
+    stop()
+    if (!item.again) commit((s) => logDay(s, { readback: { n: 1, missed: ok ? 0 : 1 } }))
+    fire(ok ? 'good' : 'again')
+    const [cur, ...rest] = queue
+    setQueue(ok || cur.again ? rest : [...rest, { ...cur, again: true }])
+    setCountdown(READ_SECONDS)
+    setTurn((n) => n + 1)
+  }
+
+  return (
+    <>
+    <div className="stage turn" key={turn}>
+      <StepHeader
+        title="Read again"
+        hint={item.again ? 'Once more. What does it mean?' : 'From today’s lesson. What does it mean?'}
+        right={<span className="num">{queue.length} left</span>}
+      />
+      <div className="center-col fill">
+        <ReadPrompt w={item.w} introduced={state.introduced} />
+        {!shown ? (
+          <Countdown key={turn} value={countdown} total={READ_SECONDS} paused={!!clock.paused} />
+        ) : (
+          <div className="answer">
+            <Pinyin text={item.w.pinyin} className="answer-py" />
+            <div className="prompt-en">{item.w.en}</div>
+            <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
+            <SameChar w={item.w} state={state} />
+            <CharParts hanzi={item.w.hanzi} known={known} />
+          </div>
+        )}
+      </div>
+    </div>
+    <div className="dock pair">
+      {!shown ? (
+        <button className="btn wide span" onClick={() => setCountdown(0)}>Show answer</button>
+      ) : (
+        <>
+          <button className="btn wide" onClick={() => mark(false)}>Missed it</button>
+          <button className="btn primary wide" onClick={() => mark(true)}>Knew it</button>
+        </>
+      )}
+    </div>
+    </>
   )
 }
 

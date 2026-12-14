@@ -32,7 +32,7 @@ Still open:
 ## From the day-15 backup analysis (2026-11-15)
 Grades replayed from the two backups: 80 Good, 10 Hard, 1 Again, 1 Easy of 92. Read misses 18.5% since day 13 (28% before); the 1.18 difficulty cap moved 也 们 呢 很 吗 to 1.5–2.5 days with no new misses. Tone ladder passed; mixed drill ~57% per syllable. Built in 1.20: review log, word speak at 85%, voices one at a time, gradual two-syllable words, word-by-word English.
 
-- **Fit FSRS parameters to the review log** once there are ~1,000 logged reviews (about 3 weeks after 1.20). ts-fsrs has no optimizer; options: `@open-spaced-repetition/binding` (WASM), or fit offline from a backup and ship the parameters. Then drop the hand-set 85% schedulers.
+- ~~**Fit FSRS parameters to the review log**~~ done in 1.35 (offline with `scripts/fit-fsrs.py`, per card kind; listening's 85% dropped, speaking words keep 85% as a time choice).
 - **Easy from think time?** The log keeps time to Show answer; if fast Goods turn out to be as safe as Easy, grade them Easy automatically.
 
 ## From the day-20 backup analysis (2026-11-20)
@@ -73,3 +73,11 @@ Practise hands-free while playing something that doesn't need full attention. Ho
 - **Per device**: progress stays per device; on a PC, import the phone's backup once to have studied words.
 - **To verify on a real iPhone**: playback continues across the track-to-track switch while locked.
 - Personal use only; avoid using a game's name or branding in the app.
+
+## From the day-44 backup analysis (2026-12-14)
+Data: 214 words + all 58 phrases, 2,241 logged reviews. Since Nov 29, misses are mostly on newer items: read Again 12% on the first 150 items vs 37% on newer ones, listen 7% vs 21%. Built in 1.35: Read again, Same character in, fitted scheduler.
+
+- **Check Read again** with a backup around 2026-12-28: compare first read reviews of words learned after 1.35 with the ~50% missed before, and with each day's `readback` misses.
+- **Tones at ~60% per syllable** after 6 weeks (the day-20 note said revisit production practice under 70% by Dec 4); 2→3 is still the top mix-up; voice 2 is 46% right vs 64% for the clearest voice.
+- **Phrases are done** (58 of 58): the 2 daily slots are free. Candidates: short sentences around the grammar words read cards keep missing (都 也 们 呢 很 请), or a second phrase set.
+- **After HSK 1** (80 words left, ~2026-12-30 at 5/day): HSK 2 words built the same way (sentences only from known words).
