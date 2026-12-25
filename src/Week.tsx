@@ -10,8 +10,8 @@ function thisWeek(now = new Date()) {
 }
 
 /**
- * This week, Monday to Sunday, as seals: a day you practised is stamped in red with its
- * Chinese weekday. `stamp` animates today's seal landing (right after a session).
+ * This week, Monday to Sunday, as suns: a day you practised has risen, with its Chinese weekday on it.
+ * `stamp` lets today's rise (right after a session).
  */
 export function Week({ history, stamp }: { history: Record<string, unknown>; stamp: boolean }) {
   const days = thisWeek(appDate())
@@ -29,7 +29,6 @@ export function Week({ history, stamp }: { history: Record<string, unknown>; sta
         return (
           <li key={key} className={cls} aria-label={label}>
             <span className="seal hz" aria-hidden="true">{zh}</span>
-            <span className="date" aria-hidden="true">{d.getDate()}</span>
           </li>
         )
       })}

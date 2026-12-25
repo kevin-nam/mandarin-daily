@@ -14,6 +14,25 @@ let ep = 0
 let heard = 0
 /** When audio last started or finished: playing counts as being here. */
 export const lastSound = () => heard
+/** A clip being played: which one, and its own time in seconds right now. */
+export interface Sound { key: string; time: () => number }
+let onSound: (sound: Sound | undefined) => void = () => {}
+/** The scene follows what's heard (world/scene.ts): called when a clip starts, and with undefined when it ends. */
+export const listenToSound = (fn: typeof onSound) => { onSound = fn }
+
+/** The element's clock moves in steps on some phones: run between its readings on our own. */
+function clockOf(a: HTMLAudioElement, rate: number) {
+  let base = a.currentTime
+  let at = performance.now()
+  return () => {
+    const t = base + ((performance.now() - at) / 1000) * rate
+    if (Math.abs(a.currentTime - t) < 0.15) return t
+    base = a.currentTime
+    at = performance.now()
+    return base
+  }
+}
+
 /** Changes every time playback is stopped — loops use it to bail out. */
 export const epoch = () => ep
 
@@ -38,26 +57,35 @@ function zhVoice() {
 export function stop() {
   ep++
   el?.pause()
+  onSound(undefined)
   pending?.()
   pending = null
   if ('speechSynthesis' in window) speechSynthesis.cancel()
 }
 
 /** key: audio file name (without .mp3); text: Chinese text for the TTS fallback. */
-export function play(key: string, text: string, opts: { slow?: boolean } = {}): Promise<void> {
+export function play(key: string, text: string, opts: PlayOptions = {}): Promise<void> {
   stop()
   heard = Date.now()
-  return playing(key, text, opts).finally(() => { heard = Date.now() })
+  const mine = ep
+  return playing(key, text, opts).finally(() => {
+    heard = Date.now()
+    if (ep === mine) onSound(undefined)
+  })
 }
 
-function playing(key: string, text: string, opts: { slow?: boolean }): Promise<void> {
-  const rate = speed * (opts.slow ? 0.7 : 1)
+/** `rate` plays at that speed whatever the setting (the demo). */
+interface PlayOptions { slow?: boolean; rate?: number }
+
+function playing(key: string, text: string, opts: PlayOptions): Promise<void> {
+  const rate = opts.rate ?? speed * (opts.slow ? 0.7 : 1)
   if (manifest?.has(key)) {
     return new Promise((resolve) => {
       pending = resolve
       const a = audioEl()
       a.src = `${import.meta.env.BASE_URL}audio/${key}.mp3`
       a.playbackRate = rate
+      a.onplaying = () => onSound({ key, time: clockOf(a, rate) })
       a.onended = () => resolve()
       a.onerror = () => resolve()
       a.play().catch(() => resolve())
@@ -70,6 +98,8 @@ function playing(key: string, text: string, opts: { slow?: boolean }): Promise<v
     const v = zhVoice()
     if (v) u.voice = v
     u.rate = 0.9 * rate
+    const began = performance.now()
+    u.onstart = () => onSound({ key, time: () => (performance.now() - began) / 1000 })
     u.onend = () => resolve()
     u.onerror = () => resolve()
     speechSynthesis.speak(u)

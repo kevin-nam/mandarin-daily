@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Grade } from 'ts-fsrs'
 import {
   MORE_TIME, PAIR_ITEMS, PHRASES, TONE_ITEMS, WORD_BY_ID, gradeNote, knownChars, target, thinkFor, voiceKey,
@@ -12,10 +12,14 @@ import {
 import { CharParts } from './CharParts'
 import { LookAlikes } from './LookAlikes'
 import { SameChar } from './SameChar'
-import { Mascot } from './Mascot'
 import { lookalikes } from './lookalike'
 import { LISTEN_MINUTES, listeningToday } from './listening'
 import { Icon } from './icons'
+import { fanfare } from './sfx'
+import { CountUp } from './CountUp'
+import { MORNING } from './world/sky'
+import { useWorld } from './world/context'
+import { MountainView, Path } from './world/World'
 import { Pinyin, ToneContour } from './Pinyin'
 import { BurstContext, STREAK_EVERY, useBurst, useBurstState } from './burst'
 import { PauseContext, usePause, usePauseClock } from './pause'
@@ -114,11 +118,26 @@ export default function Session({ state, commit, onExit, mode = 'full' }: { stat
   const over = secs > state.settings.sessionMinutes * 60
   const at = STEPS.findIndex((s) => s.id === step)
 
+  // The sun climbs with the session: each step counts for its minutes, the optional listening for none.
+  // In small steps, so the sky rests in between.
+  const [stepStart, setStepStart] = useState({ step, at: 0 })
+  if (stepStart.step !== step) setStepStart({ step, at: elapsed })
+  const scene = useWorld()
+  const work = STEPS.filter((s) => s.id !== 'listen')
+  const all = work.reduce((a, s) => a + s.minutes, 0)
+  const before = work.slice(0, at < 0 ? work.length : at).reduce((a, s) => a + s.minutes, 0)
+  const within = at < 0 || step === 'listen' ? 0 : Math.min(STEPS[at].minutes, (elapsed - stepStart.at) / 60)
+  const light = Math.round(((before + within) / all) * 50) / 50
+  useEffect(() => { if (step !== 'done') scene.hour(light) }, [scene, light, step])
+  // Today's new words, waiting to take their place on the mountain at the end.
+  const newWords = learnedNow.filter((id) => WORD_BY_ID.get(id)?.kind === 'word').length
+  const days = streak(state)
+
   return (
     <PauseContext.Provider value={clock}>
     <BurstContext.Provider value={fire}>
-    <div className="session">
-      <div className="session-bar">
+    <div className="session world">
+      <div className="session-bar on-sky">
         <button
           className="icon-btn"
           aria-label={step === 'done' ? 'Finish' : 'End session'}
@@ -161,18 +180,21 @@ export default function Session({ state, commit, onExit, mode = 'full' }: { stat
       {step === 'done' && (
         <>
           <div className="stage done">
-            <div className="done-mark">
-              <Mascot mood="happy" size={124} say="好！" />
-              <span className="splash" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36 + 8}deg`, '--d': `${54 + (i % 3) * 12}px` } as CSSProperties} />)}</span>
+            <div className="on-sky">
+              <h2>{days > 1 ? `${days} sunrises in a row` : 'Your sunrise for today'}</h2>
+              <p className="done-stats">
+                {newWords > 0 ? `${newWords} new ${newWords === 1 ? 'word' : 'words'} on your mountain.` : 'Done for today.'} Next session tomorrow, after a night’s sleep.
+              </p>
             </div>
-            <h2>Done for today</h2>
-            <p className="done-stats num">
-              {streak(state)} {streak(state) === 1 ? 'day' : 'days'} in a row · {mm} · {learnedNow.length - knownNow} new
-              {knownNow > 0 && ` · ${knownNow} already known`}
-            </p>
+            <MountainView sky={MORNING} finish={newWords} />
+            <dl className="sums num">
+              <div><dt>reviewed</dt><dd><CountUp to={reviewed.n} /></dd></div>
+              <div><dt>new</dt><dd><CountUp to={learnedNow.length - knownNow} /></dd></div>
+              <div><dt>minutes</dt><dd><CountUp to={Math.round(secs / 60)} /></dd></div>
+            </dl>
+            {knownNow > 0 && <p className="done-stats num">{knownNow} already known</p>}
             <TodaySummary state={state} reviewed={reviewed} toneStart={toneStart} missedReads={missedReads} />
             <UseToday state={state} learnedNow={learnedNow} />
-            <p className="hint center-text">Next session tomorrow, after a night’s sleep.</p>
           </div>
           <div className="dock">
             <button className="btn primary wide" onClick={finish}>Finish</button>
@@ -314,9 +336,10 @@ function Reviews({ state, commit, minutes, catchUp, clearing, onDone, onGraded, 
   return (
     <>
     <div className="stage turn" key={count}>
-      <StepHeader title="Review" hint={prompt} right={<span className="num">{queue.length} left</span>} />
+      <StepHeader title="Review" hint={revealed ? undefined : prompt} right={<span className="num">{queue.length} left</span>} />
       {!revealed && (
-        <div className="front" onClick={kind !== 'listen' ? reveal : undefined}>
+        <>
+        <div className="front on-sky" onClick={kind !== 'listen' ? reveal : undefined}>
           {kind === 'listen' && (
             <div className="center-col">
               <PlayButton k={t.key} text={t.zh} size="hero" autoPlay />
@@ -332,6 +355,8 @@ function Reviews({ state, commit, minutes, catchUp, clearing, onDone, onGraded, 
           {kind === 'read' && <ReadPrompt w={w} introduced={state.introduced} />}
           {kind === 'sentence' && <div className="hz prompt-hanzi phrase" lang="zh-CN">{w.sentence.zh}</div>}
         </div>
+        <Path />
+        </>
       )}
       {revealed && (
         <WordFace
@@ -460,10 +485,13 @@ function NewWords({ state, commit, onDone }: { state: AppState; commit: Commit; 
       <>
         <div className="stage">
           {header}
-          <div className="center-col fill">
-            <PlayButton k={t.key} text={t.zh} size="hero" autoPlay />
-            <PlayButton k={t.key} text={t.zh} slow />
+          <div className="front on-sky">
+            <div className="center-col">
+              <PlayButton k={t.key} text={t.zh} size="hero" autoPlay />
+              <PlayButton k={t.key} text={t.zh} slow />
+            </div>
           </div>
+          <Path />
         </div>
         <div className="dock pair">
           <button className="btn wide" onClick={() => setPhase('teach')}>New to me</button>
@@ -476,7 +504,7 @@ function NewWords({ state, commit, onDone }: { state: AppState; commit: Commit; 
     <>
     <div className="stage">
       {header}
-      <p className="unit">{w.unit}</p>
+      <p className="unit on-sky">{w.unit}</p>
       <WordFace
         w={w}
         fresh={untaughtIn(state, w)}
@@ -663,31 +691,39 @@ function Drill({ state, commit, minutes, learnedNow, missedReads: missedReadsNow
       ) : (
         <StepHeader title="Speak" hint="Say it in Mandarin before the answer plays. Whispering or mouthing counts." right={<span className="num">{queue.length} left</span>} />
       )}
-      <div className="center-col fill">
+      <div className="recall on-sky">
         {item.read ? (
           <ReadPrompt w={item.w} introduced={state.introduced} />
         ) : (
           <SpeakPrompt w={item.w} stage={item.stage} />
         )}
-        <Pips hits={item.hits} of={item.retire} />
         {phase === 'prompt' ? (
           <Countdown key={`${turn}-${extra}`} value={countdown} total={thinkSeconds(item) + extra} paused={!!clock.paused} />
         ) : item.read ? (
           <div className="answer">
             <Pinyin text={item.w.pinyin} className="answer-py" />
             <div className="prompt-en">{item.w.en}</div>
-            <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
-            <LookAlikes w={item.w} state={state} />
-            <SameChar w={item.w} state={state} />
-            <CharParts hanzi={item.w.hanzi} known={known} />
           </div>
         ) : (
           <div className="answer">
             <SpokenAnswer w={item.w} stage={item.stage} />
             <Pinyin text={t.py} className="answer-py" />
-            <PlayButton k={t.key} text={t.zh} label="Again" />
           </div>
         )}
+      </div>
+      <Path k={phase === 'prompt' ? undefined : item.read ? wordKey(item.w.id) : t.key} />
+      <div className="below">
+        <Pips hits={item.hits} of={item.retire} />
+        {phase === 'answer' && (item.read ? (
+          <>
+            <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
+            <LookAlikes w={item.w} state={state} />
+            <SameChar w={item.w} state={state} />
+            <CharParts hanzi={item.w.hanzi} known={known} />
+          </>
+        ) : (
+          <PlayButton k={t.key} text={t.zh} label="Again" />
+        ))}
       </div>
     </div>
     <div className="dock pair">
@@ -778,7 +814,7 @@ function ReadBack({ state, commit, learnedNow, onDone }: { state: AppState; comm
         hint={item.again ? 'Once more. What does it mean?' : 'From today’s lesson. What does it mean?'}
         right={<span className="num">{queue.length} left</span>}
       />
-      <div className="center-col fill">
+      <div className="recall on-sky">
         <ReadPrompt w={item.w} introduced={state.introduced} />
         {!shown ? (
           <Countdown key={turn} value={countdown} total={READ_SECONDS} paused={!!clock.paused} />
@@ -786,12 +822,17 @@ function ReadBack({ state, commit, learnedNow, onDone }: { state: AppState; comm
           <div className="answer">
             <Pinyin text={item.w.pinyin} className="answer-py" />
             <div className="prompt-en">{item.w.en}</div>
-            <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
-            <SameChar w={item.w} state={state} />
-            <CharParts hanzi={item.w.hanzi} known={known} />
           </div>
         )}
       </div>
+      <Path k={shown ? wordKey(item.w.id) : undefined} />
+      {shown && (
+        <div className="below">
+          <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
+          <SameChar w={item.w} state={state} />
+          <CharParts hanzi={item.w.hanzi} known={known} />
+        </div>
+      )}
     </div>
     <div className="dock pair">
       {!shown ? (
@@ -903,19 +944,25 @@ function DialogueStep({ state, commit, onDone }: { state: AppState; commit: Comm
   return (
     <>
     <div className="stage">
-      <p className="dialogue-tag">
+      <p className="dialogue-tag on-sky">
         {!last ? 'New dialogue' : last === '2000-01-01' ? 'Seen before' : `Last time ${new Date(`${last}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`}
       </p>
       <StepHeader title={d.title} hint={hints[phase]} right={<span className="num">{phase + 1} of 4</span>} />
       {phase === 0 ? (
-        <div className="center-col fill">
-          <button className={`play hero round ${playing ? 'busy' : ''}`} onClick={() => playAll()} disabled={playing} aria-label="Play the dialogue">
-            <Icon name="play" size={34} />
-          </button>
-          <p className="hint">{playing ? 'Listening…' : 'No text yet: just listen.'}</p>
-        </div>
+        <>
+          <div className="front on-sky">
+            <div className="center-col">
+              <button className={`play hero round ${playing ? 'busy' : ''}`} onClick={() => playAll()} disabled={playing} aria-label="Play the dialogue">
+                <Icon name="play" size={34} />
+              </button>
+              <p className="hint">{playing ? 'Listening…' : 'No text yet: just listen.'}</p>
+            </div>
+          </div>
+          <Path />
+        </>
       ) : phase < 3 ? (
         <div className="dialogue">
+          <Path low />
           {d.lines.map((l, i) => (
             <div
               key={i}
@@ -950,6 +997,7 @@ function DialogueStep({ state, commit, onDone }: { state: AppState; commit: Comm
         </div>
       ) : (
         <div className="dialogue">
+          <Path low />
           {d.lines.slice(0, line + 1).map((l, i) => {
             const hidden = i === line && l.s === me && !reveal
             return (
@@ -1090,7 +1138,7 @@ function TonePair({ state, commit, pair, trials: count, onDone }: { state: AppSt
         hint={`Warm-up: ${name}, the pair you mix up most. Which one do you hear?`}
         right={<span className="num">{i + 1} of {trials.length} · <span key={right} className="tick">{right}</span> right</span>}
       />
-      <div className="center-col tone-stage">
+      <div className="center-col tone-stage on-sky">
         {pick === undefined ? (
           <PlayButton key={i} k={voiceKey(w.id, voice)} text={w.hanzi} size="hero" autoPlay />
         ) : (
@@ -1101,6 +1149,7 @@ function TonePair({ state, commit, pair, trials: count, onDone }: { state: AppSt
           </div>
         )}
       </div>
+      <Path k={pick === undefined ? undefined : voiceKey(w.id, voice)} />
       <div className="tones two">
         {pair.map((t) => {
           const cls = pick === undefined ? '' : t === heard ? 'right' : t === pick ? 'wrong' : 'dim'
@@ -1204,15 +1253,15 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
         hint={tones.length === 1 ? 'Which tone do you hear?' : 'Two syllables: pick the tone of each.'}
         right={<span className="num">{i + 1} of {items.length} · <span key={score} className="tick">{score}</span> right</span>}
       />
-      {voiceAdded && <p className="tone-focus">Good ear: a new voice joins the tone drill next time.</p>}
-      {pairUp && <p className="tone-focus">Step up: two-syllable words now use <b>{pairUp === 'all four tones' ? pairUp : `the ${pairUp} tones`}</b> from tomorrow.</p>}
+      {voiceAdded && <p className="tone-focus on-sky">Good ear: a new voice joins the tone drill next time.</p>}
+      {pairUp && <p className="tone-focus on-sky">Step up: two-syllable words now use <b>{pairUp === 'all four tones' ? pairUp : `the ${pairUp} tones`}</b> from tomorrow.</p>}
       {firstPair && !done && !pairUp && <PairStepNote state={state} />}
       {focus && i === 0 && (
-        <p className="tone-focus">
+        <p className="tone-focus on-sky">
           More of the <b>{TONE_NAMES[focus.tone - 1]} tone</b> today: it’s the one you miss most, usually hearing it as the {TONE_NAMES[focus.as - 1]}.
         </p>
       )}
-      <div className="center-col tone-stage">
+      <div className="center-col tone-stage on-sky">
         {done ? (
           <div className="tone-answer">
             <div className="hz" lang="zh-CN">{w.hanzi}</div>
@@ -1222,8 +1271,9 @@ function Tones({ state, commit, items: count, onDone }: { state: AppState; commi
         ) : (
           <PlayButton k={voiceKey(w.id, voice)} text={w.hanzi} size="hero" autoPlay />
         )}
-        {done && <PlayButton k={voiceKey(w.id, voice)} text={w.hanzi} label="Hear it again" />}
       </div>
+      <Path k={done ? voiceKey(w.id, voice) : undefined} />
+      {done && <div className="play-row again"><PlayButton k={voiceKey(w.id, voice)} text={w.hanzi} label="Hear it again" /></div>}
       {contrast && done && <ToneContrast w={w} heard={tones[0]} pick={contrast.pick} contrast={contrast.c} voice={voice} />}
       {tones.map((tone, k) => {
         // A 3rd tone before another syllable stays low (half third): drawn and labelled that way.
@@ -1265,7 +1315,7 @@ function PairStepNote({ state }: { state: AppState }) {
   const recent = state.tones?.pairStep?.recent ?? []
   const right = recent.reduce((a, b) => a + b, 0)
   return (
-    <p className="tone-focus">
+    <p className="tone-focus on-sky">
       Two-syllable words, step {level + 1} of {PAIR_STEPS.length}: <b>{pairStepName(level)}</b> only.
       {' '}{recent.length > 0 && `${right} of your last ${recent.length} right; `}{Math.round(PAIR_PASS * PAIR_WINDOW)} of {PAIR_WINDOW} right adds the {TONE_NAMES[PAIR_STEPS[level + 1].find((t) => !PAIR_STEPS[level].includes(t))! - 1]}.
     </p>
@@ -1351,6 +1401,7 @@ function ToneLadder({ state, commit, minutes, onDone }: { state: AppState; commi
       playContrast(w, c, voice)
     }
     if (up) {
+      fanfare()
       const nl = level + 1
       setLevelUp(true)
       setLevel(nl)
@@ -1366,13 +1417,17 @@ function ToneLadder({ state, commit, minutes, onDone }: { state: AppState; commi
     return (
       <>
         <div className="stage done">
-          <div className="done-mark" aria-hidden="true"><div className="done-seal hz" lang="zh-CN">好</div></div>
-          <h2>{finished ? 'All four tones' : 'Next level'}</h2>
-          <p className="done-stats">
-            {finished
-              ? 'You can tell all four apart. From tomorrow the drill adds two-syllable words.'
-              : `${Math.round(LADDER_PASS * 100)}% right over your last ${LADDER_WINDOW}. Now: ${ladderName(level)}.`}
-          </p>
+          <div className="front on-sky">
+            <div>
+              <h2>{finished ? 'All four tones' : 'Next level'}</h2>
+              <p className="done-stats">
+                {finished
+                  ? 'You can tell all four apart. From tomorrow the drill adds two-syllable words.'
+                  : `${Math.round(LADDER_PASS * 100)}% right over your last ${LADDER_WINDOW}. Now: ${ladderName(level)}.`}
+              </p>
+            </div>
+          </div>
+          <Path />
         </div>
         <div className="dock">
           <button className="btn primary wide" onClick={() => { setLevelUp(false); if (finished) onDone(); else next() }}>
@@ -1392,7 +1447,7 @@ function ToneLadder({ state, commit, minutes, onDone }: { state: AppState; commi
         right={<span className="num">{i + 1} of {trials.length}</span>}
       />
       <div
-        className="ladder-meter"
+        className="ladder-meter on-sky"
         role="img"
         aria-label={`Step ${level + 1} of ${TONE_LEVELS.length}. ${right} of your last ${recent.length} answers right. ${need} of ${LADDER_WINDOW} unlocks ${nextName}.`}
       >
@@ -1403,7 +1458,7 @@ function ToneLadder({ state, commit, minutes, onDone }: { state: AppState; commi
         <Tally recent={recent} of={LADDER_WINDOW} />
         <p>{need} right out of your last {LADDER_WINDOW} unlocks the next step.</p>
       </div>
-      <div className="center-col tone-stage">
+      <div className="center-col tone-stage on-sky">
         {pick === undefined ? (
           <PlayButton key={i} k={voiceKey(w.id, voice)} text={w.hanzi} size="hero" autoPlay />
         ) : (
@@ -1414,6 +1469,7 @@ function ToneLadder({ state, commit, minutes, onDone }: { state: AppState; commi
           </div>
         )}
       </div>
+      <Path k={pick === undefined ? undefined : voiceKey(w.id, voice)} />
       <div className={`tones ${choices.length === 2 ? 'two' : ''}`}>
         {choices.map((t) => {
           const cls = pick === undefined ? '' : t === heard ? 'right' : t === pick ? 'wrong' : 'dim'
@@ -1481,9 +1537,10 @@ function Listening({ commit, onDone }: { commit: Commit; onDone: () => void }) {
     <>
     <div className="stage">
       <StepHeader title="Easy listening" hint={`Optional, about ${LISTEN_MINUTES} minutes. Now or later today.`} />
-      <p className="body">
+      <p className="body on-sky">
         Watch one beginner video in Mandarin. Don’t try to understand every word: following the gist is the point.
       </p>
+      <Path />
       <a className="listen-link" href={r.url} target="_blank" rel="noreferrer">
         <Icon name="headphones" size={26} />
         <span className="listen-text"><b>{r.name}</b><span>{r.note}</span></span>
@@ -1512,7 +1569,7 @@ function TodaySummary({ state, reviewed, toneStart, missedReads }: {
     reviewed.n > 0 && (
       <div key="r" className="list-row">
         <span>Reviews</span>
-        <span className="value num">{reviewed.n} · {reviewed.missed === 0 ? 'none missed' : `${reviewed.missed} missed`}</span>
+        <span className="value num">{reviewed.missed === 0 ? 'None missed' : `${reviewed.missed} of ${reviewed.n} missed`}</span>
       </div>
     ),
     toneStart < TONE_LEVELS.length && (

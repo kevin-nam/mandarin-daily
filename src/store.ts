@@ -20,6 +20,8 @@ export interface AppState {
     audioSpeed: number
     /** Light, dark, or follow the phone (default). */
     theme?: Theme
+    /** Notes when you get something right (on unless false). */
+    sounds?: boolean
     /** ISO date: don't suggest a faster audio speed before this. */
     speedNudgeAfter?: string
   }

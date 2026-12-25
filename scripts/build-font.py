@@ -14,7 +14,7 @@ from fontTools.varLib import instancer
 src = sys.argv[1]
 text = ''.join(Path(p).read_text('utf8') for p in ['src/data/words.json', 'src/data/phrases.json', 'src/data/dialogues.json'])
 text += ''.join(json.loads(Path('src/data/chars.json').read_text('utf8')).keys())
-text += '每天今日一二三四五六日听说读句'  # app chrome
+text += '每天今日一二三四五六日听说读句咯加油没关系再说一遍我在这儿好你'  # app chrome, and what Xiǎojī says
 chars = sorted(set(re.findall(r'[⺀-⿟　-〿㐀-鿿豈-﫿＀-￯]', text)))
 
 font = TTFont(src)

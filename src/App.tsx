@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Focus } from './Focus'
 import { Growth } from './Growth'
 import Recall from './Recall'
@@ -8,11 +8,16 @@ import { UpdateNotice, UpdateRows } from './UpdateUI'
 import { useUpdates, type Updates } from './updates'
 import { PHRASES, WORDS } from './data'
 import { hasRecordedAudio, initAudio, setSpeed } from './audio'
-import { Mascot } from './Mascot'
 import { Icon } from './icons'
 import { LISTEN_MINUTES, listeningToday } from './listening'
-import { applyTheme, type Theme } from './theme'
+import { setSounds } from './sfx'
+import type { Theme } from './theme'
 import { Week } from './Week'
+import { WorldContext } from './world/context'
+import { Mountain } from './world/mountain'
+import { Scene } from './world/scene'
+import { DAWN, MORNING } from './world/sky'
+import { MountainView, World } from './world/World'
 import {
   SIBLING_GAP_HOURS, appDate, bestStreak, carriedOver, heldBack, dueKeys, introducedToday, exportState, importState, load, logDay, newQuota, phrasesLearned, save, speedSuggestion, streak,
   today, wordsLearned, type AppState,
@@ -30,13 +35,63 @@ async function backup(state: AppState, commit: (fn: (s: AppState) => void) => vo
   if (await exportState(state)) commit((s) => { s.lastBackup = new Date().toISOString() })
 }
 
+type Screen = 'home' | 'session' | 'settings' | 'bank' | 'recall'
+
 export default function App() {
   const [state, setState] = useState<AppState>(load)
-  const [screen, setScreen] = useState<'home' | 'session' | 'settings' | 'bank' | 'recall'>('home')
+  const [screen, setScreen] = useState<Screen>('home')
   const [mode, setMode] = useState<SessionMode>('full')
-  const [audioReady, setAudioReady] = useState(false)
-  // Set when a session just ended, so today's seal stamps in once.
+  // Set when a session just ended, so today's sun rises in the week once.
   const [justFinished, setJustFinished] = useState(false)
+  const [audioReady, setAudioReady] = useState(false)
+  const updates = useUpdates()
+  const mountain = useMemo(() => new Mountain(state), [state])
+  const [scene] = useState(() => new Scene(mountain))
+
+  useEffect(() => {
+    initAudio().then(() => setAudioReady(true))
+    // Ask the browser to keep our storage (helps on iOS)
+    navigator.storage?.persist?.().catch(() => {})
+  }, [])
+
+  useEffect(() => setSpeed(state.settings.audioSpeed), [state.settings.audioSpeed])
+  useEffect(() => setSounds(state.settings.sounds ?? true), [state.settings.sounds])
+  // A new screen starts at the top.
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
+
+  const commit = useCallback((fn: (s: AppState) => void) => {
+    setState((prev) => {
+      const next = structuredClone(prev)
+      fn(next)
+      save(next)
+      return next
+    })
+  }, [])
+  const replace = (s: AppState) => { save(s); setState(s) }
+
+  return (
+    <WorldContext.Provider value={scene}>
+      <World scene={scene} mountain={mountain} plain={screen === 'settings' || screen === 'bank'} theme={state.settings.theme} />
+      {screen === 'session' ? <Session key={mode} state={state} commit={commit} mode={mode} onExit={() => { setJustFinished(true); setScreen('home') }} />
+        : screen === 'recall' ? <Recall state={state} commit={commit} onExit={() => setScreen('home')} />
+        : screen === 'bank' ? <WordBank state={state} onBack={() => setScreen('home')} />
+        : <Home state={state} commit={commit} replace={replace} updates={updates} audioReady={audioReady} settings={screen === 'settings'} justFinished={justFinished}
+            go={(to, m = 'full') => { setMode(m); setScreen(to) }} />}
+    </WorldContext.Provider>
+  )
+}
+
+/** Home, and Settings on top of it (both need the update check). */
+function Home({ state, commit, replace, updates, audioReady, settings, justFinished, go }: {
+  state: AppState
+  commit: (fn: (s: AppState) => void) => void
+  replace: (s: AppState) => void
+  updates: Updates
+  audioReady: boolean
+  settings: boolean
+  justFinished: boolean
+  go: (to: Screen, mode?: SessionMode) => void
+}) {
   // Home depends on the clock (held-back reviews freeing up, the quick recall, the 4 am day start):
   // redraw every minute and when the app comes back to the foreground.
   const [, setTick] = useState(0)
@@ -47,32 +102,8 @@ export default function App() {
     document.addEventListener('visibilitychange', onVisible)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVisible) }
   }, [])
-  const updates = useUpdates()
 
-  useEffect(() => {
-    initAudio().then(() => setAudioReady(true))
-    // Ask the browser to keep our storage (helps on iOS)
-    navigator.storage?.persist?.().catch(() => {})
-  }, [])
-
-  useEffect(() => setSpeed(state.settings.audioSpeed), [state.settings.audioSpeed])
-  useEffect(() => applyTheme(state.settings.theme), [state.settings.theme])
-
-  const commit = useCallback((fn: (s: AppState) => void) => {
-    setState((prev) => {
-      const next = structuredClone(prev)
-      fn(next)
-      save(next)
-      return next
-    })
-  }, [])
-
-  if (screen === 'session')
-    return <Session key={mode} state={state} commit={commit} mode={mode} onExit={() => { setJustFinished(true); setScreen('home') }} />
-  if (screen === 'recall') return <Recall state={state} commit={commit} onExit={() => setScreen('home')} />
-  if (screen === 'bank') return <WordBank state={state} onBack={() => setScreen('home')} />
-  if (screen === 'settings')
-    return <Settings state={state} commit={commit} updates={updates} replace={(s) => { save(s); setState(s) }} onBack={() => setScreen('home')} />
+  if (settings) return <Settings state={state} commit={commit} updates={updates} replace={replace} onBack={() => go('home')} />
 
   const due = dueKeys(state).length
   const quota = newQuota(state)
@@ -94,7 +125,7 @@ export default function App() {
   const recallReady = !recallFrom || isPast(recallFrom)
   const recalled = !!state.history[today()]?.recalled
   const freshCount = introducedToday(state).length
-  const start = (m: SessionMode = 'full') => { setMode(m); setScreen('session') }
+  const start = (m: SessionMode = 'full') => go('session', m)
   // Reviews still due after today's session (past its time limit): cleared on their own, no limit.
   // Includes cards held back earlier today (one card per word a session) once 3 hours have passed.
   const leftover = doneToday ? dueKeys(state, undefined, SIBLING_GAP_HOURS).length : 0
@@ -130,14 +161,52 @@ export default function App() {
   }
 
   return (
-    <div className="screen home">
-      <header className="bar">
-        <div className="wordmark">
-          <span className="seal-mark hz" lang="zh-CN">每天</span>
-          <span>Mandarin Daily</span>
+    <div className="screen home world">
+      <div className="first-screen">
+        <header className="bar on-sky">
+          <div className="wordmark hz" lang="zh-CN" aria-label="Mandarin Daily">每天</div>
+          <button className="icon-btn" onClick={() => go('settings')} aria-label="Settings"><Icon name="settings" /></button>
+        </header>
+
+        <section className="today on-sky" aria-labelledby="today-title">
+          <p className="date">{dateLabel()}</p>
+          <h1 id="today-title">{headline}</h1>
+          <p className="today-sub">{sub}</p>
+          {quota.paused && !doneToday && (
+            <p className="today-note">
+              {newLeft === 0 ? 'New words are paused until reviews catch up.' : 'Fewer new words today while reviews catch up.'}
+            </p>
+          )}
+        </section>
+
+        {/* The day so far: dawn until the session is done, then full morning. */}
+        <MountainView sky={doneToday ? MORNING : DAWN} rays={doneToday && justFinished ? 0.7 : 0} />
+
+        <div className="first-foot">
+          <section aria-labelledby="week-title">
+            <div className="streak">
+              <h2 id="week-title">{days > 0 ? `${plural(days, 'sunrise')} in a row` : 'This week'}</h2>
+              {bestStreak(state) > days && <span className="muted num">Best {bestStreak(state)}</span>}
+            </div>
+            <Week history={state.history} stamp={justFinished} />
+          </section>
+          {doneToday ? (
+            recallMain ? (
+              <button className="btn primary wide start" onClick={() => go('recall')}>
+                <Icon name="moon" /> Quick recall · 5 min
+              </button>
+            ) : leftover > 0 && (
+              <button className="btn primary wide start" onClick={() => start('reviews')}>
+                Clear {plural(leftover, 'review')} · about {clearMinutes} min
+              </button>
+            )
+          ) : (
+            <button className="btn primary wide start" onClick={() => start()}>
+              {startedToday ? 'Continue session' : 'Start today’s session'}
+            </button>
+          )}
         </div>
-        <button className="icon-btn" onClick={() => setScreen('settings')} aria-label="Settings"><Icon name="settings" /></button>
-      </header>
+      </div>
 
       <div className="notices">
         <UpdateNotice updates={updates} />
@@ -162,37 +231,6 @@ export default function App() {
         )}
       </div>
 
-      <section className="today" aria-labelledby="today-title">
-        <div className="today-head">
-          <div>
-            <p className="date">{dateLabel()}</p>
-            <h1 id="today-title">{headline}</h1>
-            <p className="today-sub">{sub}</p>
-          </div>
-          <Mascot mood={doneToday ? 'happy' : 'idle'} size={76} />
-        </div>
-        {quota.paused && !doneToday && (
-          <p className="today-note">
-            {newLeft === 0 ? 'New words are paused until reviews catch up.' : 'Fewer new words today while reviews catch up.'}
-          </p>
-        )}
-        {doneToday ? (
-          recallMain ? (
-            <button className="btn primary wide start" onClick={() => setScreen('recall')}>
-              <Icon name="moon" /> Quick recall · 5 min
-            </button>
-          ) : leftover > 0 && (
-            <button className="btn primary wide start" onClick={() => start('reviews')}>
-              Clear {plural(leftover, 'review')} · about {clearMinutes} min
-            </button>
-          )
-        ) : (
-          <button className="btn primary wide start" onClick={() => start()}>
-            {startedToday ? 'Continue session' : 'Start today’s session'}
-          </button>
-        )}
-      </section>
-
       {doneToday && (
         <section className="group more" aria-labelledby="more-title">
           <h2 id="more-title">More for today, all optional</h2>
@@ -210,7 +248,7 @@ export default function App() {
             )}
             {/* Shown as the main button above while it's ready and not done */}
             {freshCount > 0 && !(recallReady && !recalled) && (
-              <button className="list-row option" onClick={() => setScreen('recall')} disabled={recalled}>
+              <button className="list-row option" onClick={() => go('recall')} disabled={recalled}>
                 <Icon name="moon" />
                 <span className="option-text">
                   <b>Quick recall · 5 min</b>
@@ -248,14 +286,6 @@ export default function App() {
         </section>
       )}
 
-      <section className="panel" aria-labelledby="week-title">
-        <div className="panel-head">
-          <h2 id="week-title">{days > 0 ? `${plural(days, 'day')} in a row` : 'This week'}</h2>
-          {bestStreak(state) > days && <span className="muted num">Best {bestStreak(state)}</span>}
-        </div>
-        <Week history={state.history} stamp={justFinished} />
-      </section>
-
       <Focus state={state} />
 
       <Growth state={state} />
@@ -264,7 +294,7 @@ export default function App() {
         <ProgressRow label="HSK 1 words" n={learned} total={WORDS.length} />
         <ProgressRow label="Phrases" n={phrases} total={PHRASES.length} />
         {state.introduced.length > 0 && (
-          <button className="list-row nav" onClick={() => setScreen('bank')}>
+          <button className="list-row nav" onClick={() => go('bank')}>
             <span>Word bank</span>
             <span className="value">{plural(state.introduced.length, 'item')} studied</span>
             <Icon name="chevron" size={18} />
@@ -354,6 +384,13 @@ function Settings({ state, commit, updates, replace, onBack }: {
           </label>
         </div>
         <p className="group-note">Start slow and move toward 100% as listening gets easier. Slow buttons play at 70% of this.</p>
+        <div className="panel list second">
+          <label className="list-row">
+            <span>Sound effects</span>
+            <input type="checkbox" className="toggle" checked={state.settings.sounds ?? true} onChange={(e) => commit((s) => { s.settings.sounds = e.target.checked })} />
+          </label>
+        </div>
+        <p className="group-note">A note when you get something right, and a small tune at the end.</p>
       </section>
 
       <section className="group">

@@ -6,6 +6,8 @@ import { Pinyin } from './Pinyin'
 import { Structure } from './Structure'
 import type { BurstState } from './burst'
 import type { PauseReason } from './pause'
+import { Chick } from './world/Chick'
+import { Path } from './world/World'
 
 /** Play a clip. With a label it's a pill ("Word", "Sentence"); `slow` plays at 70% with the slow icon. */
 export function PlayButton({ k, text, label, slow, autoPlay, size }: {
@@ -41,7 +43,7 @@ function structurePref() {
 }
 
 /**
- * A word or phrase, answered: the word, then `aids` (what helps with this card: look-alikes, how the
+ * A word or phrase, answered: the word on the sky, its melody under it, then `aids` (what helps with this card: look-alikes, how the
  * characters are built), then its sentence.
  * `fresh`: words in the sentence you haven't learned yet, glossed under it.
  * `structure`: the colour-coded sentence breakdown. 'open': always, with the word-order line
@@ -59,9 +61,12 @@ export function WordFace({ w, showSentence = true, fresh = [], structure = 'togg
   const open = structure === 'open' || shown
   return (
     <div className={`word-face ${w.kind}`}>
-      <div className="hz face-hanzi" lang="zh-CN">{w.hanzi}</div>
-      <Pinyin text={w.pinyin} className="face-pinyin" />
-      <div className="face-meaning">{w.en}</div>
+      <div className="face on-sky">
+        <div className="hz face-hanzi" lang="zh-CN">{w.hanzi}</div>
+        <Pinyin text={w.pinyin} className="face-pinyin" />
+        <div className="face-meaning">{w.en}</div>
+      </div>
+      <Path k={w.id} />
       <div className="play-row">
         <PlayButton k={w.id} text={w.hanzi} label={w.kind === 'word' ? 'Word' : 'Phrase'} />
         <PlayButton k={w.id} text={w.hanzi} slow />
@@ -172,7 +177,7 @@ export function SpeakPrompt({ w, stage }: { w: Word; stage: Stage }) {
     return (
       <div className="speak-prompt">
         <p className="prompt-kind">Say the word</p>
-        <div className="prompt-en">{w.en}</div>
+        <div className={`prompt-en ${w.en.length <= 18 ? 'big' : ''}`}>{w.en}</div>
         {glossClash(w) && <p className="prompt-key">as in “{w.sentence.en}”</p>}
       </div>
     )
@@ -191,7 +196,7 @@ export function SpokenAnswer({ w, stage }: { w: Word; stage: Stage }) {
   const t = target(w, stage)
   const at = w.kind === 'word' && !t.word ? t.zh.indexOf(w.hanzi) : -1
   return (
-    <div className="hz answer-zh" lang="zh-CN">
+    <div className={`hz answer-zh ${t.zh.length <= 4 ? 'short' : ''}`} lang="zh-CN">
       {at < 0 ? t.zh : (
         <>{t.zh.slice(0, at)}<mark className="key">{w.hanzi}</mark>{t.zh.slice(at + w.hanzi.length)}</>
       )}
@@ -210,7 +215,7 @@ export function Tally({ recent, of }: { recent: number[]; of: number }) {
 
 export function StepHeader({ title, hint, right }: { title: string; hint?: string; right?: ReactNode }) {
   return (
-    <div className="step-header">
+    <div className="step-header on-sky">
       <div>
         <h2>{title}</h2>
         {hint && <p className="hint">{hint}</p>}
@@ -242,32 +247,19 @@ export function Countdown({ value, total, small, paused }: { value: number; tota
   )
 }
 
-/**
- * Feedback that rises from the buttons: a check drawn in an ink dot with a ring of ink spreading
- * out (right), a quiet "back soon" (missed), or the dot with a label (a streak, an item done).
- */
+/** A label for a run, an item done or a miss (the scene shows the rest: burst.ts). */
 export function Burst({ n, kind, label }: BurstState) {
-  if (n === 0) return null
+  if (n === 0 || (kind !== 'again' && !label)) return null
   return (
     <div key={n} className={`burst ${kind}`} aria-hidden="true">
-      {kind === 'again' ? (
-        <span className="burst-note"><Icon name="refresh" size={16} />Back in a moment</span>
-      ) : (
-        <>
-          <span className="burst-ring" />
-          <span className="burst-dot">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path pathLength={1} d="M5 12.5l4.5 4.5L19 7" />
-            </svg>
-          </span>
-          {label && <span className="burst-label">{label}</span>}
-        </>
-      )}
+      {kind === 'again'
+        ? <span className="burst-note"><Icon name="refresh" size={16} />Back in a moment</span>
+        : <span className="burst-label">{label}</span>}
     </div>
   )
 }
 
-/** Covers the screen while paused; what's underneath stays where you left it. */
+/** Covers the screen while paused, Xiǎojī asleep; what's underneath stays where you left it. */
 export function PauseScreen({ why, time, onResume, onEnd, endLabel }: {
   why: PauseReason; time?: string; onResume: () => void; onEnd: () => void; endLabel: string
 }) {
@@ -279,7 +271,7 @@ export function PauseScreen({ why, time, onResume, onEnd, endLabel }: {
   return (
     <div className="paused" role="dialog" aria-modal="true" aria-labelledby="paused-title">
       <div className="paused-body">
-        <div className="paused-mark" aria-hidden="true"><Icon name="pause" size={30} /></div>
+        <Chick mood="sleep" />
         <h2 id="paused-title">Paused</h2>
         <p className="body">{note}</p>
         {time && <p className="paused-time num">{time}</p>}

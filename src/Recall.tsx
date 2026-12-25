@@ -6,6 +6,8 @@ import { Pinyin } from './Pinyin'
 import { flagMissed, introducedToday, logDay, speakStage, weakestItems, type AppState } from './store'
 import { useBurstState } from './burst'
 import { usePauseClock } from './pause'
+import { useWorld } from './world/context'
+import { Path } from './world/World'
 import { Burst, Countdown, PauseScreen, PlayButton, SpeakPrompt, SpokenAnswer, StepHeader, shuffle } from './ui'
 
 type Commit = (fn: (s: AppState) => void) => void
@@ -49,6 +51,13 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
   const [turn, setTurn] = useState(0)
   // Seconds added with "More time" on the current item.
   const [extra, setExtra] = useState(0)
+  // Under the stars: it's the last thing before bed. At the end he goes to sleep too.
+  const scene = useWorld()
+  const over = !item
+  useEffect(() => {
+    scene.hour('night')
+    if (over) scene.mood('sleep')
+  }, [scene, over])
 
   /** Show the answer and play it twice. */
   const reveal = (it: Item) => {
@@ -89,7 +98,7 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
   }
 
   const bar = (
-    <header className="bar">
+    <header className="session-bar on-sky">
       <button className="icon-btn" onClick={() => (queue.length === 0 ? finish() : confirm('Stop the quick recall?') && finish())} aria-label="Close">
         <Icon name="close" />
       </button>
@@ -102,10 +111,11 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
 
   if (total === 0) {
     return (
-      <div className="session">
+      <div className="session world">
         {bar}
         <div className="stage">
-          <p className="body">Nothing new today to recall. Tomorrow’s review has you covered.</p>
+          <p className="body on-sky">Nothing new today to recall. Tomorrow’s review has you covered.</p>
+          <Path />
         </div>
         <div className="dock"><button className="btn primary wide" onClick={onExit}>Back</button></div>
       </div>
@@ -114,16 +124,20 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
 
   if (!item) {
     return (
-      <div className="session">
+      <div className="session world">
         {bar}
         <div className="stage done">
-          {missed.length === 0 && <div className="done-mark" aria-hidden="true"><div className="done-seal hz" lang="zh-CN">好</div></div>}
-          <h2>{got} of {total} recalled</h2>
-          <p className="done-stats">
-            {missed.length === 0
-              ? 'Everything came back. Sleep on it.'
-              : 'These come back in tomorrow’s review (the ones you couldn’t say come first):'}
-          </p>
+          <div className="front on-sky">
+            <div>
+              <h2>{got} of {total} recalled</h2>
+              <p className="done-stats">
+                {missed.length === 0
+                  ? 'Everything came back. Sleep on it.'
+                  : 'These come back in tomorrow’s review (the ones you couldn’t say come first):'}
+              </p>
+            </div>
+          </div>
+          <Path />
           {missed.length > 0 && (
             <ul className="panel list missed-list">
               {missed.map((w) => (
@@ -162,7 +176,7 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
   }
 
   return (
-    <div className="session">
+    <div className="session world">
       {bar}
       <div className="stage turn" key={turn}>
         <StepHeader
@@ -172,24 +186,30 @@ export default function Recall({ state, commit, onExit }: { state: AppState; com
             : 'Say it in Mandarin before the answer plays. Whispering counts. Nothing here changes your schedule.'}
           right={<span className="num">{queue.length} left</span>}
         />
-        <div className="center-col fill">
+        <div className="recall on-sky">
           {item.read ? <div className="hz prompt-hanzi word" lang="zh-CN">{item.w.hanzi}</div> : <SpeakPrompt w={item.w} stage={item.stage} />}
           {phase === 'prompt' ? (
             <Countdown key={`${turn}-${extra}`} value={countdown} total={thinkTime(item) + extra} paused={!!clock.paused} />
           ) : item.read ? (
             <div className="answer">
               <Pinyin text={item.w.pinyin} className="answer-py" />
-              <div className="face-meaning">{item.w.en}</div>
-              <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
+              <div className="prompt-en">{item.w.en}</div>
             </div>
           ) : (
             <div className="answer">
               <SpokenAnswer w={item.w} stage={item.stage} />
               <Pinyin text={t.py} className="answer-py" />
-              <PlayButton k={t.key} text={t.zh} label="Again" />
             </div>
           )}
         </div>
+        <Path k={phase === 'prompt' ? undefined : item.read ? wordKey(item.w.id) : t.key} />
+        {phase !== 'prompt' && (
+          <div className="below">
+            {item.read
+              ? <PlayButton k={wordKey(item.w.id)} text={item.w.hanzi} label="Again" />
+              : <PlayButton k={t.key} text={t.zh} label="Again" />}
+          </div>
+        )}
       </div>
       <div className="dock pair">
         {phase === 'prompt' ? (

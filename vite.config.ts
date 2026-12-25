@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Mandarin Daily',
         short_name: '每天',
         description: 'Daily Mandarin listening & speaking practice (HSK 1)',
-        theme_color: '#f3f2ee',
-        background_color: '#f3f2ee',
+        theme_color: '#b8303f',
+        background_color: '#b8303f',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
