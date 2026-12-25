@@ -2,7 +2,7 @@
 
 A personal, offline-first PWA for daily Mandarin listening and speaking practice, aimed at **new HSK 1 (2026, 294 words)** plus 58 travel and conversation phrases. Built for iPhone: no microphone, no backend, no database, no paid APIs.
 
-**Version 1.38** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
+**Version 2.0** · see [Changelog](#changelog) · ideas not built yet: [BACKLOG.md](BACKLOG.md)
 
 ## Who it's for
 
@@ -34,7 +34,7 @@ So: speaking (productive recall) gets priority; prompts never demand speaking ou
 
 Tones come before the dialogue (1.15): the weakest skill goes before the step a cut-short session can most do without. Read again comes last (1.35) so it's as far from the lesson as the session allows.
 
-**Xiǎojī the chick** (1.38) is the app's mascot (`src/world/Chick.tsx`, inline SVG, same colours in light and dark). Since 2.0 he is in every screen: he stands at your last word on the mountain, runs the melody of whatever plays, cheers right answers and sleeps when you pause.
+**Xiǎojī the chick** (1.38) is the app's mascot (`src/world/Chick.tsx`, inline SVG, same colours in light and dark). Since 2.0 he is on every screen except Settings and the Word bank: he stands at your last word on the mountain, runs the melody of whatever plays, cheers right answers and sleeps when you pause.
 
 **Show a friend** (2.0, button on home; `src/Demo.tsx`) is a two-minute, hands-on demo for someone who knows no Chinese: hatch the chick, read 三, hear 买 vs 卖, learn 太贵了, haggle with a duck, then climb through every word the owner knows from the first day to now. It only reads your progress and never saves anything.
 
@@ -45,7 +45,7 @@ At 5 new words/day you cover all of HSK 1 in about 9 weeks, faster if you mark w
 ## How the app paces you
 
 - **Once a day.** The app's day starts at **4 am** (1.21, as in Anki): a session at 00:30, or one running past midnight, counts for the evening before. With midnight it counted for the next day (the learner's session at midnight broke the streak; it would also have given a second batch of new words). On load, a day whose session finished between midnight and 4 am moves to the day before, merged with it if that day has a log (1.21.1: 1.21 only moved it when the day before was empty, which missed the learner's case, a session split over the 18th/19th followed by one logged as the 20th). New words reset at 4 am. New cards' first review is the *next* day (after sleep). Every grade schedules whole days (FSRS same-day learning steps are off: the session's own repetition covers same-day practice). After a session the home screen says **Done for today**; "Practice anyway" is there but same-day re-practice adds little.
-- **One card per word a day** (1.19). When several of an item's cards are due, one is reviewed and the others wait for the next day (most overdue first, so they take turns), as Anki buries siblings: a listen card shows the meaning and the character, so the read card right after it tested nothing (the learner: "makes it too easy"). Cards due any time today count from the morning, so nothing turns due after the session; finishing the session ends the day, and reviews left past the 12-minute cap are in Extra practice. Before, a card reviewed at 8 pm came due at 8 pm, so finishing earlier left the home screen on *Continue session* instead of the quick recall. Siblings held back don't count as falling behind.
+- **One card per word a day** (1.19). When several of an item's cards are due, one is reviewed and the others wait for the next day (most overdue first, so they take turns), as Anki buries siblings: a listen card shows the meaning and the character, so the read card right after it tested nothing (the learner: "makes it too easy"). Cards due any time today count from the morning, so nothing turns due after the session; finishing the session ends the day, and reviews left past the time cap get their own *Clear reviews* button (1.26). Before, a card reviewed at 8 pm came due at 8 pm, so finishing earlier left the home screen on *Continue session* instead of the quick recall. Siblings held back don't count as falling behind.
 - **Missing a day** costs only the streak. Reviews wait; the 18-min cap keeps sessions the same length; leftovers roll over (most at risk first). If reviewed cards are carried over from earlier days, new words are halved (>10 behind) or paused (>30 behind) until you catch up.
 - **Audio speed** starts at 85% (Settings: 70–100%; 🐢 slow = 70% of it). Once ≥20 listen cards are reviewed and 70% are Good or better, the home screen suggests the next 5% step; "Not now" or changing it yourself pauses that for a week. If listen cards are almost never missed (under 3% over 100+ reviews) it suggests 100% straight away instead (1.18; day 13: 2 misses in 180).
 - **Working on** (home, 1.15): what the app is adapting to, visible between sessions: the tone ladder step with its tally of your last 20, and the characters you mix up (read card missed 4+ times, not yet Good) as chips shaded by reading strength. Hidden before the first word, and once the ladder is done and nothing is tricky.
@@ -83,22 +83,22 @@ At 5 new words/day you cover all of HSK 1 in about 9 weeks, faster if you mark w
 - **Tone voices, one at a time** (1.20). The drills start with Xiaoxiao (the normal word audio) and add Yunyang, Xiaoyi, then Yunjian, each once 75% of your last 20 syllables in the mixed drill are right. Why: the learner found some voices much harder, and a pitch analysis of the 126 single-syllable clips per voice agreed. A template classifier matched Xiaoxiao's tones to the textbook shapes 96% of the time, Xiaoyi's 71% (squashed: tone 4 falls ~4 semitones vs ~8.5), the male voices ~44–56% (less certain: the tracker read only part of their clips). Many talkers help tones generalise, but learners who find tones hard do better starting with one clear voice (Perrachione et al. 2011). Misses are now counted per voice (`tones.byVoice`).
 - **Two-syllable words gradually** (1.20). Passing all four single tones led straight to 9 two-syllable words of 15, where per-syllable accuracy fell to ~57% (day 15). Now the share of two-syllable words follows single-tone accuracy.
 - **Speaking words spaced further** (1.20). Speak cards for words aim for 85% recall (phrases stay at 90%): by day 15 word speak cards were missed 2.5% of the time (5 in 175) against the ~10% expected.
-- **Review log** (1.20). Every graded review is kept (`reviewLog`: time, card, rating, think time before Show answer) and goes into backups, so the scheduler can later be fitted to this learner. Until then it uses FSRS's default parameters, adjusting per card but not to the learner's overall habits (Good on 87% of reviews, Easy almost never, which is fine).
+- **Review log** (1.20). Every graded review is kept (`reviewLog`: time, card, rating, think time before Show answer) and goes into backups, so the scheduler can be fitted to this learner (done in 1.35, above).
 - **Word by word** (1.20). Phrases (with their examples) and dialogue lines are split into words with pinyin and English; words outside HSK 1 come from `content/glosses.tsv` (用 use, 帮 help, 一下 a moment). Phrase answers and the word bank show every word; dialogue lines show the ones you haven't learned. The build fails on a character with no English.
-- **Tone ladder** (1.13). The meter (1.14) shows the step ("Step 1 of 7"), what comes next, and your last 20 answers as a tally (ink right, outline wrong, blank not yet), with "16 right out of your last 20 unlocks the next step"; it used to read "Last 20: 0 right" at the start. Backup analysis on day 8: 39% right in the 4-way tone drill (25% is guessing), tone 2 wrong 78% of the time (heard as 3 or 4), 1↔4 swapped often. Four choices with ~15 items a day gave too little signal to learn from, so tones are now learned in 2-way pairs, most distinct first, with ~30 trials and a side-by-side replay after each miss. State: `toneLadder` {level, last 20 answers}; existing users start at level 1 (1st vs 3rd) and move up fast where they're already good.
+- **Tone ladder** (1.13). The meter (1.14) shows the step ("Step 1 of 7"), what comes next, and your last 20 answers as a tally (filled right, outline wrong, blank not yet), with "16 right out of your last 20 unlocks the next step"; it used to read "Last 20: 0 right" at the start. Backup analysis on day 8: 39% right in the 4-way tone drill (25% is guessing), tone 2 wrong 78% of the time (heard as 3 or 4), 1↔4 swapped often. Four choices with ~15 items a day gave too little signal to learn from, so tones are now learned in 2-way pairs, most distinct first, with ~30 trials and a side-by-side replay after each miss. State: `toneLadder` {level, last 20 answers}; existing users start at level 1 (1st vs 3rd) and move up fast where they're already good.
 - **Look-alike characters** (1.13). The same analysis: reading was 29% Again (listening 0%, speaking 4%), and the misses were look-alikes taught close together, not hard characters: 也 ×7 (inside 他 and 她), 们 ×6 (亻 like 你 他), and 吗 呢 喂 叫 (all 口 + a sound part) 16 of 46. `src/lookalike.ts` scores pairs from the character parts: one inside the other (3), or the same part first or last (2). Single strokes don't count as shared parts (百 and 十 both have 一), and containing a common radical that's also a word (口 女 日 人…) only counts when it's nearly all there is (大 → 太), so "吗 has 口 inside it" isn't offered. Candidates rank by score, then by how often you miss reading them, then by recency: for this learner 吗 → 喂 呢 叫, 也 → 她 他, 们 → 他 你. Then:
   - Read answers show **Don't mix up**: the character and up to 3 studied look-alikes, with what's shared.
   - Read items in the Speak drill are recall, not multiple choice (1.14): the character, 4 s to think of its meaning, then the answer with *Don't mix up* and how it's built; Knew it / Missed it. Each missed or tricky character brings its closest studied look-alike as a read item of its own ("Looks like 也. What does this one mean?"), a couple of items apart, retiring after 2 recalls. Why not choices (1.13 had them; the learner questioned it): recall builds stronger memories than recognition (Kang, McDermott & Roediger 2007), a 3-option list can be passed by elimination, and lures can stick (Roediger & Marsh 2005); the discrimination benefit comes from interleaving the similar items (Carvalho & Goldstone 2014), which recall keeps.
   - **Tricky characters** (read card missed 4+ times and not yet Good) come back in every Speak drill until they're Good, alongside today's missed reads (up to 6).
   - The new-word picker counts a look-alike of a word already picked today as one more unknown, so look-alikes land on different days.
 - **Tone drill adapts.** Every answer is recorded per syllable (which tone played, what you picked when wrong; counts halve past 60 per tone so recent sessions weigh most). Items are drawn weighted by their hardest tone's error rate (base weight 0.1, so every tone still appears; an even 25% guess until there's data). After 20 answers, if one tone's error rate is ≥15%, the step says which tone gets extra practice and what you usually hear it as. The learner finds tones very hard; 2 vs 3 is the classic confusion.
-- **Pause**: tap the timer (session) or the pause icon (quick recall). Countdowns, the role-play and the step time caps all stop; the step stays where you left it. It also pauses by itself when you leave the app, or after **2 minutes with no taps and no audio** (you're assumed away, and that quiet stretch is taken off the timer, so logged minutes and the 12-/8-min caps stay honest). The listening step doesn't auto-pause, since leaving the app is the point there. The learner asked for this: sessions sometimes get interrupted.
-- **Growth chart** (home): every item is one square of ink, stacked on the day it was learned (placed from the day log's new + known counts, in introduction order), shaded by its current strength in the chosen skill (Say / Hear / Read, same ink ramp and levels as the Word bank), strongest at the base, so older days settle into solid ink while new ones sit pale on top. Shows at least 4 weeks (days to come are dots on the baseline; missed days stay as gaps); past 56 days a column is a week. Tap a column to see that day's items. Headline: total, how many are Good or better in that skill, and this week's count; footer: when HSK 1 finishes at the current new-words-per-day. Built to the dataviz skill's rules (one sequential ramp, legend, thin hairline axis, no number on every mark, keyboard-focusable columns with full aria labels).
-- **Streak**: the week as seals on the home screen, and at the end of a session.
+- **Pause**: tap the timer (session) or the pause icon (quick recall). Countdowns, the role-play and the step time caps all stop; the step stays where you left it. It also pauses by itself when you leave the app, or after **2 minutes with no taps and no audio** (you're assumed away, and that quiet stretch is taken off the timer, so logged minutes and the step time caps stay honest). The listening step doesn't auto-pause, since leaving the app is the point there. The learner asked for this: sessions sometimes get interrupted.
+- **Growth chart** (home): every item is one square, stacked on the day it was learned (placed from the day log's new + known counts, in introduction order), shaded by its current strength in the chosen skill (Say / Hear / Read, same teal ramp and levels as the Word bank), strongest at the base, so older days fill in while new ones sit faint on top. Shows at least 4 weeks (days to come are dots on the baseline; missed days stay as gaps); past 56 days a column is a week. Tap a column to see that day's items. Headline: total, how many are Good or better in that skill, and this week's count; footer: when HSK 1 finishes at the current new-words-per-day. Built to the dataviz skill's rules (one sequential ramp, legend, thin hairline axis, no number on every mark, keyboard-focusable columns with full aria labels).
+- **Streak**: the week as suns on the home screen and at the end of a session: a day you practised has risen, with its weekday character on it, and the streak counts "sunrises in a row".
 - **After the session** the home screen offers three optional extras, each saying what it does:
   - **Quick recall · 5 min**, from 3 hours after the session (ideally before bed): first today's new words **read** (character → meaning, 5 s; 1.22: the first next-day review of a new character was missed ~40% of the time, and reading comes first so the spoken answers' characters don't give it away), then today's new items, then the 4 weakest older ones (lowest speaking stability, under a week), speaking first. Never graded, so it can't inflate the schedule. A miss is flagged: its speak card is due no later than tomorrow and comes first in the next review (the flag clears when that card is graded). Older items aren't re-reviewed early because FSRS already times them; an early easy review teaches little. Research: a spaced same-day retrieval beats immediate re-practice, and retrieval before sleep followed by relearning after it helps most (Mazza et al. 2016).
   - **Easy listening · 8 min** (link out).
-  - **Extra practice · about 10 min**: the session again, so any reviews still due (left over from the 18-min cap) are done and graded, then the Speak drill on recent words, a dialogue and the tone drill. New words are already used up. (What "Practice anyway" used to be; the user wanted it kept and its purpose stated. Day 3 showed it grading leftover reviews, so the wording now says so; the user chose fixing the wording over skipping reviews.)
+  - **Extra practice · about 10 min**: the Speak drill on words not drilled yet today, the tone drill and a dialogue. No reviews since 1.26 (they have *Clear reviews*), and no new words.
 
 ## Research behind it
 
@@ -138,7 +138,8 @@ The app plays neural-voice MP3s from `public/audio/` (falls back to the phone's 
 
 ```bash
 pip install edge-tts
-npm run audio        # only new/changed text; ~1,470 files, ~17 MB
+npm run audio        # only new/changed text; ~1,550 files, ~19 MB
+npm run pitch        # needs ffmpeg and numpy; the melodies the path draws
 npm run build
 ```
 
@@ -153,7 +154,7 @@ Voices: words/sentences/phrases and dialogue speaker A = Xiaoxiao, dialogue spea
 
 ## Updates
 
-A new version downloads in the background when you open the app (or bring it back to the foreground). Once downloaded, the home screen shows **✨ New version ready: tap to update**, which reloads into it. It never interrupts a session. Settings → **Check for updates** checks on demand and shows the version.
+A new version downloads in the background when you open the app (or bring it back to the foreground). Once downloaded, the home screen shows **A new version is ready** with an **Update** button, which reloads into it. It never interrupts a session. Settings → **Check for updates** checks on demand and shows the version.
 
 The version is in `package.json` and shown at the bottom of the home screen and in Settings. (Up to 1.0 the app updated itself silently on the second open; the first version with the button needs one last full close — swipe away — to take over.)
 
@@ -177,15 +178,18 @@ The version is in `package.json` and shown at the bottom of the home screen and 
 - Listening suggestions: `src/listening.ts`.
 - Chinese font subset: after adding content with new characters, run `python3 scripts/build-font.py path/to/NotoSerifSC[wght].ttf` (from google/fonts `ofl/notoserifsc`; needs `pip install fonttools brotli`). Characters missing from the subset fall back to the system font.
 - Tone drill items are chosen by the build: 1–2 syllable words with a mark on every syllable, excluding multi-reading characters (只还都要和) and 3+3 pairs (pronounced 2+3).
-- After editing: `npm run data` (rebuilds `src/data/*.json`), then `npm run audio`. It only generates audio for new or changed text (tracked in `scripts/audio-sources.json`) and deletes audio for removed rows.
+- After editing: `npm run data` (rebuilds `src/data/*.json`), then `npm run audio`, then `npm run pitch`. Audio is only generated for new or changed text (tracked in `scripts/audio-sources.json`) and deleted for removed rows; pitch is measured again for every clip into `public/pitch.json`. Without it, new words get the textbook tone shapes.
 
 ## Structure
 
 ```
 content/            source word lists, phrases, dialogues (edit these)
-scripts/            build-data.mjs (ids, tones, checks), generate_audio.py (edge-tts)
+scripts/            build-data.mjs (ids, tones, checks), structure.mjs (sentence parts), build-chars.mjs,
+                    generate_audio.py (edge-tts), build-pitch.py (melodies), build-font.py (Chinese),
+                    build-ui-font.py (Gabarito), fit-fsrs.py (FSRS parameters from a backup's review log)
+public/             audio, fonts, icons, pitch.json
 src/data/           generated JSON
-src/store.ts        state, FSRS scheduling (ts-fsrs), quotas, strength levels, backup
+src/store.ts        state, FSRS scheduling (ts-fsrs), quotas, strength levels, tone-drill stats, backup
 src/audio.ts        MP3 playback with device-voice fallback, speed
 src/pause.ts        pause clock (active time, auto-pause when away or app hidden)
 src/Session.tsx     the session steps
@@ -193,17 +197,16 @@ src/world/          the scene: sky, mountain, path, Xiǎojī
 src/Demo.tsx        "Show a friend" (DemoArt.tsx: its drawings)
 src/sfx.ts          notes and fanfare
 src/SameChar.tsx    "Same character in" panel (studied words sharing a character)
-scripts/fit-fsrs.py fits FSRS parameters to a backup's review log
 src/WordBank.tsx    word bank
 src/CharParts.tsx   character breakdown (meaning/sound parts)
 src/lookalike.ts    look-alike characters (scores from parts); LookAlikes.tsx = "Don't mix up" panel
 src/Focus.tsx       home "Working on" panel (tone step, characters you mix up)
 src/Pinyin.tsx      tone-coloured pinyin, tone contours
 src/Structure.tsx   colour-coded sentence parts
-src/store.ts         also tone-drill stats (recordTones, toneErrors, toneFocus)
-src/Growth.tsx      home growth chart (ink squares per day)
-src/burst.ts        feedback burst state (Burst component in ui.tsx)
-src/Week.tsx        the week as seals
+src/Growth.tsx      home growth chart (a square per item, stacked by day)
+src/burst.ts        answer feedback: tells the scene, and the label for runs and misses (Burst in ui.tsx)
+src/Week.tsx        the week as suns
+src/tapGuard.ts     ignores accidental double taps
 src/Recall.tsx      quick recall (ungraded, flags misses)
 src/icons.tsx       SVG icon set
 src/theme.ts        light/dark/system theme
@@ -401,4 +404,4 @@ src/App.tsx         home + settings
 
 **1.0** — HSK 1 PWA: reviews (FSRS), new words, speak drill, dialogues, tones; neural audio.
 
-Word list source: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT), 2026 HSK level 1. Example sentences, phrases, dialogues, pinyin and translations written for this app. Character breakdowns: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt` (LGPL-3.0, from Unihan and CJKlib); see `src/data/chars.LICENSE.txt`. Chinese typeface: [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) (SIL OFL 1.1, `public/fonts/OFL.txt`).
+Word list source: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT), 2026 HSK level 1. Example sentences, phrases, dialogues, pinyin and translations written for this app. Character breakdowns: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt` (LGPL-3.0, from Unihan and CJKlib); see `src/data/chars.LICENSE.txt`. Typefaces: [Gabarito](https://github.com/google/fonts/tree/main/ofl/gabarito) (SIL OFL 1.1, `public/fonts/OFL-Gabarito.txt`) and, for Chinese, [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) (SIL OFL 1.1, `public/fonts/OFL.txt`).
