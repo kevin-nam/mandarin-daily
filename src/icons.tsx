@@ -16,6 +16,7 @@ const PATHS = {
   moon: <path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" />,
   practice: <path d="M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v3" />,
   search: <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" />,
+  friend: <path d="M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 19.5c.6-3.6 3.2-5.5 6.5-5.5s5.900 1.900 6.500 5.500M18.500 8v6M15.500 11h6" />,
   // A snail: shell with a spiral, body along the ground, two feelers.
   slow: <path d="M3 19h13.5a3.5 3.5 0 0 0 3.5-3.5V12M20 12l-1.6-4M20 12l2-3.6M10 19a6 6 0 1 1 6-6M10 13a2 2 0 1 1 2 2" />,
 }

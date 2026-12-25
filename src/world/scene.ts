@@ -82,7 +82,7 @@ export class Scene {
   private words = 0
   private flight: { from: [number, number]; t0: number; ms: number; arc: number } | undefined
   private hop: { t0: number; ms: number; height: number; spin: boolean } | undefined
-  private pops = new Map<string, number>()
+  pops = new Map<string, number>()
   private seeds: { x: number; y: number; vx: number; vy: number; t: number; life: number; color: string; r: number; spin: number }[] = []
   private flash = 0
   private clouds = [[0.1, 0.3, 1], [0.62, 0.02, 0.7], [0.95, 0.5, 0.85], [0.35, 0.08, 0.55]].map(([x, y, s]) => ({ x, y, s }))
@@ -152,9 +152,9 @@ export class Scene {
   /* ---------- What to show ---------- */
 
   /** The home screen: the whole mountain between the headline and the foot, the chick on your latest word. */
-  home({ top, ground, sky, rays = 0 }: { top: number; ground: number; sky: number; rays?: number }) {
+  home({ top, ground, sky, rays = 0, pull }: { top: number; ground: number; sky: number; rays?: number; pull?: number }) {
     const from = this.view
-    const ms = from === 'home' && this.frame ? 350 : this.W && from === 'path' ? 900 : 0
+    const ms = pull ?? (from === 'home' && this.frame ? 350 : this.W && from === 'path' ? 900 : 0)
     this.view = 'home'
     this.settle()
     this.ghosts = true
@@ -257,6 +257,12 @@ export class Scene {
     for (let i = 0; i < 3; i++) this.after(i * 160, () => this.scatter(this.W * (0.2 + 0.3 * i), this.H * 0.36, 18))
   }
 
+  /** In front of the screen's own drawings (the demo's market). */
+  front(on: boolean) { this.chick?.parentElement?.classList.toggle('fore', on) }
+
+  /** Out of sight, while he's still in the egg. */
+  veil(on: boolean) { if (this.chick) this.chick.style.visibility = on ? 'hidden' : '' }
+
   /** Free of any screen: the demo moves everything itself. */
   free() {
     this.view = 'free'
@@ -266,7 +272,7 @@ export class Scene {
 
   /** The camera that fits the mountain between `top` and the ground. */
   fit(top: number, ground: number) {
-    const zoom = Math.min(this.W / 1090, (ground - 34 - top) / (this.mountain.height + 140)) // 140: the summit and its flag
+    const zoom = Math.min(this.W / 1250, (ground - 34 - top) / (this.mountain.height + 140)) // 140: the summit and its flag
     return { x: MIDDLE, y: -(ground - 34 - this.H / 2) / zoom, zoom }
   }
 

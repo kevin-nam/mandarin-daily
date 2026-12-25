@@ -34,7 +34,9 @@ So: speaking (productive recall) gets priority; prompts never demand speaking ou
 
 Tones come before the dialogue (1.15): the weakest skill goes before the step a cut-short session can most do without. Read again comes last (1.35) so it's as far from the lesson as the session allows.
 
-**Xiǎojī the chick** (1.38) is the app's mascot (`src/Mascot.tsx`, inline SVG, same colours in light and dark): on the home screen next to today's headline, bobbing and blinking (happy-eyed once the session's done); tap him and he hops and says 咯咯！ 你好！ or 加油！. On the end screen he hops with his wings flapping and says 好！ (he replaced the 好 seal there). Motion stops under reduced motion.
+**Xiǎojī the chick** (1.38) is the app's mascot (`src/world/Chick.tsx`, inline SVG, same colours in light and dark). Since 2.0 he is in every screen: he stands at your last word on the mountain, runs the melody of whatever plays, cheers right answers and sleeps when you pause.
+
+**Show a friend** (2.0, button on home; `src/Demo.tsx`) is a two-minute, hands-on demo for someone who knows no Chinese: hatch the chick, read 三, hear 买 vs 卖, learn 太贵了, haggle with a duck, then climb through every word the owner knows from the first day to now. It only reads your progress and never saves anything.
 
 The end screen sums the session up in a panel: reviews and how many were missed, the tone ladder (your last 20, or "Up to 2nd vs 4th" when you moved up), and characters you missed reading today ("Back tomorrow"). Then it suggests one learned phrase to **use today** (on someone, or to yourself when the moment comes up): task-based practice outside the app.
 
@@ -104,29 +106,23 @@ Retrieval practice and the testing effect (Roediger & Karpicke 2006) · producti
 
 ## Design
 
-Built against two design rule sets (Impeccable's "craft floor" and Operate-mode guidance, and taste-skill's app-screen rules), read as reference. The screens are "Operate" surfaces: a tool used daily, phone in hand, so clarity beats decoration.
+**Sunrise** (2.0, replaces ink on paper). One scene behind every screen (`src/world`, a canvas) and everything in it means something:
 
-- **Ink on paper, one red seal.** Neutral paper ground (`#f3f2ee`), white panels separated by a tone step (no borders or shadows at rest), black ink for text and the primary button. Vermilion (`--seal`) appears only on the wordmark, practised days and the end-of-session stamp.
-- **Hue is data.** Pinyin is coloured by tone, using Pleco's convention: 1 red, 2 orange, 3 green, 4 blue, neutral grey (`src/Pinyin.tsx` splits syllables). The tone drill draws each tone's pitch contour in its colour. Word strength uses an ink ramp (not tested → strong), so it never collides with tone colours. Right/wrong in the tone drill is an ink ring ✓ / a strikethrough, not green/red.
-- **Signature: the week as seals.** Home shows Monday–Sunday as seals marked 一…日 (星期一…星期日); a practised day is stamped red; finishing a session stamps today in (one authored animation). The end screen stamps 好.
-- **Type.** System sans for the interface; Chinese in Noto Serif SC (a Song/Ming print face, the standard reading form), self-hosted as a ~190 KB subset of only the characters the app uses (`public/fonts/hanzi.woff2`, OFL). Tabular figures on all numbers.
-- **One question per screen.** Home answers "what's today?" (headline like "58 reviews and 7 new items", the one primary action, then the week, then progress). Session steps put content in the middle and the actions in a dock at the bottom (thumb reach); rating buttons are neutral, with Again in the danger colour.
-- **Icons** are one hand-drawn SVG set (`src/icons.tsx`), no emoji. Skills in the word bank are marked by their Chinese verbs: 听 listening, 说 speaking, 读 reading, 句 sentences.
-- **Theme:** Settings → Appearance: System (follows the iPhone), Light or Dark. `src/theme.ts` sets `data-theme` on `<html>` before the first paint (no flash) and updates the status-bar colour; `index.css` has the dark tokens under both the system media query and `[data-theme='dark']`.
-- **Checks.** All text ≥ 4.5:1 in light and dark; touch targets ≥ 44 px; `prefers-reduced-motion` turns motion off; dark mode is a full token set. Screens were verified in WebKit at 390×844 (iPhone) in both themes.
-- **App icon:** 每天 in a seal frame (rendered from the same font).
+- **The sky is how far you are.** A session starts just before dawn and the sun climbs with each step; finishing brings the morning, and home stays in daylight until tomorrow. Quick recall is at night.
+- **The mountain is every HSK 1 word**, in the order you learn them, from the left foot up; stronger words are brighter, the flag is the last one. Tap a word to hear it.
+- **The path is the melody.** When a word plays, the ground takes the pitch of the recording (`public/pitch.json`, measured by `npm run pitch`; textbook shapes for the voices too creaky to measure) and Xiǎojī runs along it. Before you answer it stays flat, so it never gives a tone away.
+- **Sound.** A right answer plays the next note of a pentatonic tune, a finished session a short fanfare. Off in Settings.
+- **Type.** Gabarito for the interface (`public/fonts/gabarito.woff2`, with the pinyin letters it lacks added by `scripts/build-ui-font.py`), Noto Serif SC for Chinese (a subset). Both self-hosted, OFL.
+- **One question per screen**, with the action in a dock at the bottom. Yellow is the one primary action.
+- **Tokens.** `--p-*` are the values for panels and plain pages (light and dark); `.world` swaps in white-on-sky ones, and `data-day` turns sky text dark in the morning.
+- **Checks.** Text at least 4.5:1 against the sky behind it; touch targets at least 44 px.
+- The app icon is unchanged: a new one would mean re-adding the app, which wipes progress.
 
 ### Motion
 
-One vocabulary, from the ink-on-paper idea: things are **stamped**, **drawn** (stroke draws), and ink **spreads**. Two curves: `--ease` (fast out, soft landing) for everything, `--spring` (slight overshoot) only for getting something right.
-- **Right** (review Good/Hard/Easy, Speak drill "Said it", recall "Got it", "Yes, I knew it", a right tone): an ink dot pops up just above the buttons with the check drawn in and a ring spreading out, then lifts away (`Burst`, ~0.9 s). Every 5 in a row adds a "5 in a row" label; retiring a drill item says "3 of 3".
-- **Missed**: a quiet "Back in a moment" pill with a rewinding arrow. Never red, never a shake: missing is part of the method.
-- **Tones**: the right answer pops and its ring draws in, ✓ springs in; a wrong pick shakes once; the score ticks.
-- **Cards** slide in from the right with their parts a beat apart; **answers** bleed in from a blur; the practised word's underline is drawn in after.
-- **Countdowns** drain smoothly (one CSS animation, frozen while paused); the number ticks each second.
-- **Session bar** segments fill with a stroke from the left; the **done** seal stamps down, a ring of ink spreads and flecks fly out, then the stats follow in turn.
-- **Home** panels arrive top to bottom; progress meters draw out; growth squares settle; the week's seal stamps.
-- **Reduced motion**: all of it off, except the countdown still drains (it's information) and feedback simply fades.
+- Motion never delays an answer or its audio.
+- The scene draws every frame only while something moves, a few times a second otherwise, and not at all when scrolled past.
+- **Reduced motion:** nothing drifts, runs or flies; screens change at once and the countdown still drains.
 
 ## Run it
 
@@ -193,7 +189,9 @@ src/store.ts        state, FSRS scheduling (ts-fsrs), quotas, strength levels, b
 src/audio.ts        MP3 playback with device-voice fallback, speed
 src/pause.ts        pause clock (active time, auto-pause when away or app hidden)
 src/Session.tsx     the session steps
-src/Mascot.tsx      Xiǎojī the chick (home and end screen)
+src/world/          the scene: sky, mountain, path, Xiǎojī
+src/Demo.tsx        "Show a friend" (DemoArt.tsx: its drawings)
+src/sfx.ts          notes and fanfare
 src/SameChar.tsx    "Same character in" panel (studied words sharing a character)
 scripts/fit-fsrs.py fits FSRS parameters to a backup's review log
 src/WordBank.tsx    word bank
@@ -225,6 +223,11 @@ src/App.tsx         home + settings
 - New features should respect the profile above: whisper-friendly, no mic, no writing practice, offline-first.
 
 ## Changelog
+
+**2.0** (2026-12-25)
+- **Sunrise**, a new look for the whole app: the sun climbs as you go through the session, every word you know is on the mountain, and Xiǎojī runs the melody of each word you hear. Notes for right answers (off in Settings).
+- **Show a friend**: a two-minute demo to hand to someone who knows no Chinese. It never changes your progress.
+- What you study and when is unchanged.
 
 **1.38** (2026-12-14)
 - **Xiǎojī the chick**, the app's mascot: next to today's headline on the home screen (tap him), and hopping on the end screen with a 好！.

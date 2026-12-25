@@ -270,8 +270,8 @@ export function PauseScreen({ why, time, onResume, onEnd, endLabel }: {
   }[why]
   return (
     <div className="paused" role="dialog" aria-modal="true" aria-labelledby="paused-title">
+      <div className="paused-sky"><Chick mood="sleep" /></div>
       <div className="paused-body">
-        <Chick mood="sleep" />
         <h2 id="paused-title">Paused</h2>
         <p className="body">{note}</p>
         {time && <p className="paused-time num">{time}</p>}

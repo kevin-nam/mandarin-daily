@@ -88,7 +88,13 @@ export function Path({ k, low }: { k?: string; low?: boolean }) {
  * Room for the mountain between the words above it and the hill's foot below. Tap a word on it to hear
  * it. With `finish`, the end of a session: that many new words take their places, then the sun comes up.
  */
-export function MountainView({ sky, rays = 0, finish }: { sky: number; rays?: number; finish?: number }) {
+export function MountainView({ sky, rays = 0, finish, pull, note }: {
+  sky: number; rays?: number; finish?: number
+  /** Pull back to the whole mountain over this many ms (the demo, after the climb). */
+  pull?: number
+  /** A line under a tapped word's meaning. */
+  note?: (id: string) => string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const scene = useWorld()
   const [picked, setPicked] = useState<{ stone: Stone; x: number; y: number }>()
@@ -97,11 +103,11 @@ export function MountainView({ sky, rays = 0, finish }: { sky: number; rays?: nu
     const el = ref.current!
     const frame = () => { const top = topOf(el); return { top, ground: top + el.offsetHeight } }
     const abort = new AbortController()
-    if (finish === undefined) scene.home({ ...frame(), sky, rays })
+    if (finish === undefined) scene.home({ ...frame(), sky, rays, pull })
     else scene.finish({ ...frame(), fresh: finish }, abort.signal).catch(() => {})
     const stop = onLayout(el, () => scene.refit(frame()))
     return () => { abort.abort(); stop() }
-  }, [scene, sky, rays, finish])
+  }, [scene, sky, rays, finish, pull])
 
   const tap = (e: MouseEvent) => {
     const stone = scene.stoneAt(e.pageX, e.pageY)
@@ -118,13 +124,13 @@ export function MountainView({ sky, rays = 0, finish }: { sky: number; rays?: nu
 
   return (
     <div ref={ref} className="mountain-view" onClick={tap} aria-hidden="true">
-      {picked && <StoneCard {...picked} />}
+      {picked && <StoneCard {...picked} note={note?.(picked.stone.id)} />}
     </div>
   )
 }
 
 /** The word you tapped, above it. */
-export function StoneCard({ stone, x, y, note }: { stone: Stone; x: number; y: number; note?: string }) {
+function StoneCard({ stone, x, y, note }: { stone: Stone; x: number; y: number; note?: string }) {
   const w = WORD_BY_ID.get(stone.id)!
   return (
     <div key={stone.id} className="stone-card" style={{ '--x': x, '--y': `${y}px` } as CSSProperties}>

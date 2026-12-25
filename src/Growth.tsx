@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WORD_BY_ID, WORDS } from './data'
-import { appDate, cardKey, dateKey, LEVELS, level, startOfDay, wordsLearned, type AppState, type CardKind } from './store'
+import { appDate, cardKey, dateKey, itemsByDay, LEVELS, level, startOfDay, wordsLearned, type AppState, type CardKind } from './store'
 
 const SKILLS: { kind: CardKind; label: string; well: string }[] = [
   { kind: 'speak', label: 'Say', well: 'you can say well' },
@@ -19,16 +19,11 @@ const AXIS = 30
 
 interface Column { start: Date; days: number; ids: string[]; future: boolean; today: boolean }
 
-/** Items in the order they were introduced, placed on their day from the day log's new + known counts. */
+/** A column per day (or week) since the start, with the items introduced then. */
 function columns(s: AppState, now: Date): Column[] {
   const keys = Object.keys(s.history).sort()
   if (keys.length === 0 || s.introduced.length === 0) return []
-  const counts = keys.map((k) => s.history[k].newWords + (s.history[k].newPhrases ?? 0) + (s.history[k].known ?? 0))
-  // Anything the log can't place (older data) counts as the first day.
-  counts[0] += Math.max(0, s.introduced.length - counts.reduce((a, b) => a + b, 0))
-  const at: Record<string, string[]> = {}
-  let i = 0
-  keys.forEach((k, j) => { at[k] = s.introduced.slice(i, (i += counts[j])) })
+  const at = itemsByDay(s)
 
   const [y, m, d] = keys[0].split('-').map(Number)
   const todayAt = +appDate(now)

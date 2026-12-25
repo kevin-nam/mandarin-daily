@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import Demo from './Demo'
 import { Focus } from './Focus'
 import { Growth } from './Growth'
 import Recall from './Recall'
@@ -35,7 +36,7 @@ async function backup(state: AppState, commit: (fn: (s: AppState) => void) => vo
   if (await exportState(state)) commit((s) => { s.lastBackup = new Date().toISOString() })
 }
 
-type Screen = 'home' | 'session' | 'settings' | 'bank' | 'recall'
+type Screen = 'home' | 'session' | 'settings' | 'bank' | 'recall' | 'demo'
 
 export default function App() {
   const [state, setState] = useState<AppState>(load)
@@ -74,6 +75,7 @@ export default function App() {
       <World scene={scene} mountain={mountain} plain={screen === 'settings' || screen === 'bank'} theme={state.settings.theme} />
       {screen === 'session' ? <Session key={mode} state={state} commit={commit} mode={mode} onExit={() => { setJustFinished(true); setScreen('home') }} />
         : screen === 'recall' ? <Recall state={state} commit={commit} onExit={() => setScreen('home')} />
+        : screen === 'demo' ? <Demo state={state} onExit={() => setScreen('home')} />
         : screen === 'bank' ? <WordBank state={state} onBack={() => setScreen('home')} />
         : <Home state={state} commit={commit} replace={replace} updates={updates} audioReady={audioReady} settings={screen === 'settings'} justFinished={justFinished}
             go={(to, m = 'full') => { setMode(m); setScreen(to) }} />}
@@ -165,6 +167,7 @@ function Home({ state, commit, replace, updates, audioReady, settings, justFinis
       <div className="first-screen">
         <header className="bar on-sky">
           <div className="wordmark hz" lang="zh-CN" aria-label="Mandarin Daily">每天</div>
+          <button className="pill" onClick={() => go('demo')}><Icon name="friend" size={20} />Show a friend</button>
           <button className="icon-btn" onClick={() => go('settings')} aria-label="Settings"><Icon name="settings" /></button>
         </header>
 

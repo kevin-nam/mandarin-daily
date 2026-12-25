@@ -798,6 +798,16 @@ export function flagMissed(s: AppState, id: string, now = new Date()) {
   if (c && +c.due > +startOfDay(now, 1)) c.due = startOfDay(now, 1)
 }
 
+/** Items in the order they were introduced, placed on their day from the day log's new + known counts. */
+export function itemsByDay(s: AppState): Record<string, string[]> {
+  const keys = Object.keys(s.history).sort()
+  const counts = keys.map((k) => s.history[k].newWords + (s.history[k].newPhrases ?? 0) + (s.history[k].known ?? 0))
+  // Anything the log can't place (older data) counts as the first day.
+  if (keys.length) counts[0] += Math.max(0, s.introduced.length - counts.reduce((a, b) => a + b, 0))
+  let i = 0
+  return Object.fromEntries(keys.map((k, j) => [k, s.introduced.slice(i, (i += counts[j]))]))
+}
+
 export function streak(s: AppState) {
   let n = 0
   const d = new Date()
