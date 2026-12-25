@@ -106,7 +106,7 @@ const MAX_DIFFICULTY = 8
 
 /**
  * The app's day starts at 4 am, not midnight (as in Anki): a session at 00:30, or one that runs past
- * midnight, belongs to the evening it started in. With midnight, a session done "at midnight exactly"
+ * midnight, belongs to the evening it started in. With midnight, a late session
  * counted for the next day (broken streak, a second batch of new words, words due minutes later).
  */
 export const DAY_START_HOUR = 4
@@ -171,8 +171,7 @@ function revive(s: AppState): AppState {
   if (s.toneVoices && s.toneVoices.rule !== 3) s.toneVoices = { n: 1, recent: [], rule: 3 }
   // Before the 4 am day start (1.21), a session finished between midnight and 4 am was logged under the
   // new date. It belongs to the evening before: merged into that day if it has a log (a session that
-  // started before midnight was split across both), else moved there. In order, so a chain shifts back:
-  // the learner's 18th split over the 18th/19th, then their 19th session logged as the 20th.
+  // started before midnight was split across both), else moved there. In order, so a chain shifts back.
   for (const k of Object.keys(s.history).sort()) {
     const cur = s.history[k]
     const f = cur.finishedAt
@@ -260,8 +259,8 @@ export function phraseReadable(s: AppState, id: string) {
 
 /**
  * The card as FSRS should see it at `now`: days since the last review counted in app days (4 am to
- * 4 am, local), not UTC dates. ts-fsrs counts elapsed days by UTC calendar date, and the learner's
- * evening sessions fall around UTC midnight (19:00 in New York), so a day's gap could count as 0 days
+ * 4 am, local), not UTC dates. ts-fsrs counts elapsed days by UTC calendar date, and
+ * evening sessions can fall around UTC midnight, so a day's gap could count as 0 days
  * (no stability gain, as if reviewed twice the same day) or 2 (too much). 44 gaps in the day-20 log:
  * all counted one day too many. Moving last_review to the same clock time `n` app days back makes
  * ts-fsrs count exactly `n`.
